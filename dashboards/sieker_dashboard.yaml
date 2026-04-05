@@ -66,7 +66,7 @@ views:
               - type: entity
                 entity: sensor.schlazi_wandthermostat_temperatur
               - type: entity
-                entity: sensor.fritz_dect_repeater_100_temperatur
+                entity: sensor.temperatur_sensor_temperatur_dht11
               - type: entity
                 entity: sensor.lichtsensor_schlafzimmer_illuminance
           - type: tile
@@ -835,7 +835,7 @@ views:
           - entity: sensor.balkon_lichtsensor_durchschnittliche_beleuchtungsstarke
           - entity: sensor.lichtsensor_schlafzimmer_illuminance
           - entity: sensor.kuche_wandthermostat_temperatur
-          - entity: sensor.fritz_dect_repeater_100_temperatur
+          - entity: sensor.temperatur_sensor_temperatur_dht11
       - type: entities
         title: Abstand zum Schwellwert (Diff = Ist - Soll)
         entities:
