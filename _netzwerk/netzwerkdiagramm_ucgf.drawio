@@ -22,6 +22,14 @@
         <mxCell id="lan" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="LAN / Produktivnetz&#xa;192.168.178.0/24" vertex="1">
           <mxGeometry height="70" width="180" x="1110" y="100" as="geometry" />
         </mxCell>
+        <mxCell id="nN4helqyoH-5Fomfqgvv-1" edge="1" parent="1" source="sx105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="powerline">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1090" y="433" />
+              <mxPoint x="1050" y="433" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
         <mxCell id="sx105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Netgear SX105&#xa;Uplink / Verteilung" vertex="1">
           <mxGeometry height="70" width="170" x="1080" y="250" as="geometry" />
         </mxCell>
@@ -29,22 +37,19 @@
           <mxGeometry height="70" width="160" x="1300" y="250" as="geometry" />
         </mxCell>
         <mxCell id="qnap" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="QNAP NAS&#xa;192.168.178.10&#xa;AdGuard DNS&#xa;Docker / Container&#xa;Reverse Proxy :81" vertex="1">
-          <mxGeometry height="110" width="190" x="1240" y="380" as="geometry" />
+          <mxGeometry height="110" width="190" x="1120" y="385" as="geometry" />
         </mxCell>
         <mxCell id="ha" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Home Assistant&#xa;192.168.178.11 / .12&#xa;Automation" vertex="1">
           <mxGeometry height="90" width="180" x="1470" y="390" as="geometry" />
-        </mxCell>
-        <mxCell id="ctrl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="UniFi Controller&#xa;192.168.178.14&#xa;(QNAP VM / Ubuntu)" vertex="1">
-          <mxGeometry height="90" width="180" x="1010" y="390" as="geometry" />
         </mxCell>
         <mxCell id="aps" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="UniFi APs&#xa;192.168.178.4 / .8 / .9&#xa;SSID: Smallnet / 5g / iot" vertex="1">
           <mxGeometry height="100" width="170" x="820" y="390" as="geometry" />
         </mxCell>
         <mxCell id="clients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Clients&#xa;DHCP 192.168.178.100–200&#xa;Gateway: 192.168.178.1&#xa;DNS: 192.168.178.10" vertex="1">
-          <mxGeometry height="100" width="210" x="1220" y="540" as="geometry" />
+          <mxGeometry height="100" width="210" x="1275" y="535" as="geometry" />
         </mxCell>
         <mxCell id="powerline" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Powerline&#xa;jetzt hinter UCGF / Switch&#xa;Keller / Waschmaschine" vertex="1">
-          <mxGeometry height="90" width="180" x="1470" y="540" as="geometry" />
+          <mxGeometry height="90" width="180" x="950" y="530" as="geometry" />
         </mxCell>
         <mxCell id="note1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Wichtige Punkte&#xa;• Kein Wechsel des LAN-Subnetzes&#xa;• Double NAT aktuell bewusst aktiv&#xa;• Keine Clients direkt an der FRITZ!Box&#xa;• Powerline nicht parallel an FRITZ!Box" vertex="1">
           <mxGeometry height="130" width="320" x="60" y="250" as="geometry" />
@@ -79,16 +84,10 @@
         <mxCell id="e8" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="ha">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e9" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="ctrl">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
         <mxCell id="e10" edge="1" parent="1" source="sx105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="aps">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e11" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="clients">
-          <mxGeometry relative="1" as="geometry" />
-        </mxCell>
-        <mxCell id="e12" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="powerline">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
       </root>

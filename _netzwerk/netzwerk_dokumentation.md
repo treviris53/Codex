@@ -132,7 +132,59 @@ Hinweise:
 - Die VLAN-Einfuehrung betrifft aktuell vor allem die WLAN-Segmente ueber die U7-APs.
 - Die geplante spaetere Umruestung auf mehr UniFi-Managed-Switching ist ein eigener naechster Ausbauschritt und nicht Bestandteil dieses dokumentierten Zustands.
 
-## 9. Architekturhinweise
+## 9. Geplanter UniFi-Switch-Aufbau
+
+Das folgende Zielbild beschreibt den vorgesehenen naechsten Ausbauschritt fuer mehr UniFi-Managed-Switching. Es ist als Planungsstand in `netzwerkdiagramm_switchplan_unifi.drawio` hinterlegt und noch nicht der produktive Ist-Zustand.
+
+### UCGF
+
+- `LAN 1 -> Abstellraum Flex Mini 2.5G` als Backbone / Trunk
+- `LAN 2 -> AVM1220 Powerline` als Access fuer `IoT`
+- `LAN 3` und `LAN 4` bleiben zunaechst Reserve
+
+### Abstellraum - UniFi Switch Flex Mini 2.5G
+
+- `Port 1`: Uplink vom `UCGF`, Trunk
+- `Port 2`: `Home Assistant`, Access `Trusted`
+- `Port 3`: Uplink `Wohnzimmer Flex 8 PoE`, Trunk
+- `Port 4`: Uplink `Gastzimmer Flex Mini`, Trunk
+- `Port 5`: `Schlafzimmer U7 Pro` ueber vorhandenen Injector, AP-Trunk
+
+### Gastzimmer - UniFi Switch Flex Mini 2.5G
+
+- `Port 1`: Uplink vom `Abstellraum`, Trunk
+- `Port 2`: `SX105` als 10G-Insel im `Trusted`-Netz
+- `Port 3`: `U7 Pro Gast` ueber vorhandenen `2.5GbE PoE+ Injector`, AP-Trunk
+- `Port 4` und `Port 5`: Reserve oder spaetere Trusted-Endgeraete
+
+### SX105
+
+- bleibt als einzige geplante Nicht-UniFi-Komponente im kabelgebundenen Netz
+- bleibt bewusst eine physische 10G-Insel im `Trusted`-Netz
+- Zielgeraete: `QNAP`, `Mac mini`, optionale weitere 10G-Clients
+
+### Wohnzimmer - UniFi Switch Flex 8 PoE 2.5G
+
+- Versorgung ueber `Ubiquiti 10G PoE++ Adapter (60W)`
+- `Port 1`: Uplink vom `Abstellraum`, Trunk
+- `Port 2`: `U7 Pro Wall`, AP-Trunk + PoE
+- `Port 3`: `HB-RF-ETH`, Access `Trusted` + PoE
+- `Port 4`: `SLZB-06P10`, Access `Trusted` + PoE
+- `Port 5` bis `Port 8`: Reserve oder spaetere Trusted-Endgeraete
+
+### Schlafzimmer
+
+- derzeit kein zusaetzlicher Switch geplant
+- `Abstellraum Port 5 -> PoE+ Injector -> U7 Pro`
+- der AP-Pfad bleibt als Trunk fuer `Trusted`, `IoT` und `Guest` vorgesehen
+
+### Planungsregel fuer Portprofile
+
+- `Trunk / Backbone`: `Trusted + IoT + Guest`
+- `Access Trusted`: nur `192.168.178.0/24`
+- `Access IoT`: nur `10.10.20.0/24`
+
+## 10. Architekturhinweise
 
 - Das Trusted-LAN-Subnetz wurde bei der Migration und auch bei der VLAN-Einfuehrung nicht geaendert.
 - Double NAT ist aktuell bewusst aktiv.
@@ -141,7 +193,7 @@ Hinweise:
 - Apps wie WLED muessen nach einem echten VLAN-Umzug auf die neue feste IoT-IP zeigen.
 - Home Assistant kennt die migrierten IoT-Geraete wieder und Alexa steuert diese Geraete weiterhin ueber Home Assistant.
 
-## 10. Zielbild
+## 11. Zielbild
 
 ### Aktuelles Zielbild nach WLAN-VLAN-Einfuehrung
 
@@ -160,7 +212,7 @@ Hinweise:
 - geplant ist `ONT -> UCGF` direkt
 - in diesem Zielbild entfaellt die FRITZ!Box als Upstream-Gateway
 
-## 11. Validierungscheckliste
+## 12. Validierungscheckliste
 
 - `Smallnet` haengt im Trusted-Netz `192.168.178.0/24`.
 - `smallnet-iot` haengt im IoT-Netz `10.10.20.0/24`.
@@ -169,4 +221,5 @@ Hinweise:
 - Alexa steuert die ueber Home Assistant freigegebenen Geraete weiterhin.
 - Roborock arbeitet lokal in Home Assistant und faellt nicht auf die Cloud-API zurueck.
 - DNS fuer interne Netze zeigt weiterhin auf `192.168.178.10`.
+
 

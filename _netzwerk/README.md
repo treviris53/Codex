@@ -8,6 +8,7 @@ Fuehrende Dateien:
 - `netzwerkdiagramm_physisch.drawio` fuer die physische Verkabelung / Raumverteilung
 
 Ergaenzende Dateien:
+- `netzwerkdiagramm_switchplan_unifi.drawio` als Planungsdiagramm fuer die vorgesehene UniFi-Switch-Umruestung und die Port-/Geraetezuordnung
 - `netzwerk_dokumentation_erweitert.docx` als abgestimmte Export- und Zusatzfassung
 - `netzwerk_dokumentation_ucgf.docx` als abgestimmte UCGF-Fassung
 
