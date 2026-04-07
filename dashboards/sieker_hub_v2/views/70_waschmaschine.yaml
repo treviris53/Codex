@@ -62,6 +62,10 @@
               entity: number.waschmaschine_spulgange
               name: Spülgänge
               icon: mdi:waves
+            - type: tile
+              entity: select.waschmaschine_wassertemperatur
+              name: Temperatur
+              icon: mdi:thermometer
     - cards:
         - type: heading
           heading: Einordnung
