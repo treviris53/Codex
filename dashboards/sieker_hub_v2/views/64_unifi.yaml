@@ -9,70 +9,49 @@
           heading: Übersicht
           heading_style: title
         - type: grid
-          columns: 1
+          columns: 2
           square: false
           cards:
-            - type: custom:button-card
-              template: hub_metric_card
-              entity: sensor.ucg_fiber_state
-              name: Gateway
-              icon: mdi:router-network
-              state_display: >
-                [[[
-                  return String(entity?.state ?? '—').replaceAll('_', ' ');
-                ]]]
-            - type: custom:button-card
-              template: hub_metric_card
-              entity: sensor.ucg_fiber_clients
-              name: Clients gesamt
-              icon: mdi:devices
-              state_display: >
-                [[[
-                  const value = Number(entity?.state);
-                  return Number.isFinite(value) ? `${value}` : entity?.state ?? '—';
-                ]]]
-            - type: custom:button-card
-              template: qnap_percent_card
+            - type: gauge
               entity: sensor.ucg_fiber_cpu_utilization
-              variables:
-                warn_threshold: 70
-                crit_threshold: 90
               name: Gateway CPU
-              icon: mdi:chip
-            - type: custom:button-card
-              template: qnap_percent_card
+              needle: true
+              min: 0
+              max: 100
+              severity:
+                green: 0
+                yellow: 70
+                red: 85
+            - type: gauge
               entity: sensor.ucg_fiber_memory_utilization
-              variables:
-                warn_threshold: 70
-                crit_threshold: 90
               name: Gateway RAM
-              icon: mdi:memory
-            - type: custom:button-card
-              template: qnap_high_metric_card
+              needle: true
+              min: 0
+              max: 100
+              severity:
+                green: 0
+                yellow: 70
+                red: 85
+            - type: gauge
               entity: sensor.ucg_fiber_ucg_fiber_cpu_temperature
-              variables:
-                warn_threshold: 65
-                crit_threshold: 80
               name: Gateway CPU Temp
-              icon: mdi:thermometer
-              state_display: >
-                [[[
-                  const value = Number(entity?.state);
-                  return Number.isFinite(value) ? `${value} °C` : entity?.state ?? '—';
-                ]]]
-            - type: custom:button-card
-              template: qnap_high_metric_card
+              needle: true
+              min: 0
+              max: 100
+              severity:
+                green: 0
+                yellow: 65
+                red: 80
+            - type: gauge
               entity: sensor.ucg_fiber_ucg_fiber_local_temperature
-              variables:
-                warn_threshold: 45
-                crit_threshold: 60
               name: Gateway Temp
-              icon: mdi:thermometer-lines
-              state_display: >
-                [[[
-                  const value = Number(entity?.state);
-                  return Number.isFinite(value) ? `${value} °C` : entity?.state ?? '—';
-                ]]]
+              needle: true
+              min: 0
+              max: 100
+              severity:
+                green: 0
+                yellow: 45
+                red: 60
     - cards:
         - type: heading
           heading: WAN Latenz
@@ -227,6 +206,75 @@
               template: hub_nav_card
               name: Diagnose
               icon: mdi:bug-outline
+              triggers_update:
+                - sensor.ucg_fiber_state
+                - sensor.usw_flex_2_5g_8_poe_wohnzimmer_state
+                - sensor.usw_flex_2_5g_5_abstell_state
+                - sensor.usw_flex_2_5g_5_gast_state
+                - sensor.u7_pro_wall_state
+                - sensor.u7_pro_schlaf_state
+                - sensor.u7_pro_gast_state
+              styles:
+                card:
+                  - background: >
+                      [[[
+                        const ids = [
+                          'sensor.ucg_fiber_state',
+                          'sensor.usw_flex_2_5g_8_poe_wohnzimmer_state',
+                          'sensor.usw_flex_2_5g_5_abstell_state',
+                          'sensor.usw_flex_2_5g_5_gast_state',
+                          'sensor.u7_pro_wall_state',
+                          'sensor.u7_pro_schlaf_state',
+                          'sensor.u7_pro_gast_state',
+                        ];
+                        const bad = ids.some((id) => String(states[id]?.state ?? '').toLowerCase() !== 'connected');
+                        return bad ? 'rgba(var(--rgb-error-color), 0.10)' : null;
+                      ]]]
+                img_cell:
+                  - background: >
+                      [[[
+                        const ids = [
+                          'sensor.ucg_fiber_state',
+                          'sensor.usw_flex_2_5g_8_poe_wohnzimmer_state',
+                          'sensor.usw_flex_2_5g_5_abstell_state',
+                          'sensor.usw_flex_2_5g_5_gast_state',
+                          'sensor.u7_pro_wall_state',
+                          'sensor.u7_pro_schlaf_state',
+                          'sensor.u7_pro_gast_state',
+                        ];
+                        const bad = ids.some((id) => String(states[id]?.state ?? '').toLowerCase() !== 'connected');
+                        return bad ? 'rgba(var(--rgb-error-color), 0.18)' : null;
+                      ]]]
+                icon:
+                  - color: >
+                      [[[
+                        const ids = [
+                          'sensor.ucg_fiber_state',
+                          'sensor.usw_flex_2_5g_8_poe_wohnzimmer_state',
+                          'sensor.usw_flex_2_5g_5_abstell_state',
+                          'sensor.usw_flex_2_5g_5_gast_state',
+                          'sensor.u7_pro_wall_state',
+                          'sensor.u7_pro_schlaf_state',
+                          'sensor.u7_pro_gast_state',
+                        ];
+                        const bad = ids.some((id) => String(states[id]?.state ?? '').toLowerCase() !== 'connected');
+                        return bad ? 'var(--error-color)' : null;
+                      ]]]
+                name:
+                  - color: >
+                      [[[
+                        const ids = [
+                          'sensor.ucg_fiber_state',
+                          'sensor.usw_flex_2_5g_8_poe_wohnzimmer_state',
+                          'sensor.usw_flex_2_5g_5_abstell_state',
+                          'sensor.usw_flex_2_5g_5_gast_state',
+                          'sensor.u7_pro_wall_state',
+                          'sensor.u7_pro_schlaf_state',
+                          'sensor.u7_pro_gast_state',
+                        ];
+                        const bad = ids.some((id) => String(states[id]?.state ?? '').toLowerCase() !== 'connected');
+                        return bad ? 'var(--error-color)' : null;
+                      ]]]
               tap_action:
                 action: navigate
                 navigation_path: unifi-diagnose
