@@ -113,6 +113,11 @@
               entity: sensor.u7_pro_schlaf_clients
               name: AP Schlaf Clients
               icon: mdi:account-network-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_gast_clients
+              name: AP Gast Clients
+              icon: mdi:account-network-outline
     - cards:
         - type: heading
           heading: Updates

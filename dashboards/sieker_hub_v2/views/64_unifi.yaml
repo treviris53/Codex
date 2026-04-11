@@ -179,22 +179,66 @@
     - cards:
         - type: heading
           heading: Policies & Dienste
-        - type: entities
-          entities:
-            - entity: switch.unifi_network_allow_iot_to_qnap_dns
-              name: Allow IoT to QNAP DNS (Legacy-Name)
-            - entity: switch.unifi_network_allow_trusted_to_iot
-              name: Allow Trusted to IoT
-            - entity: switch.unifi_network_allow_ha_to_roborock_udp
-              name: Allow HA to Roborock UDP
-            - entity: switch.unifi_network_allow_ha_to_roborock_local_tcp
-              name: Allow HA to Roborock TCP
-            - entity: device_tracker.unifi_default_52_54_00_c5_6e_05
-              name: adguard-ubuntu (.11)
-            - entity: device_tracker.homeassist
+        - type: grid
+          columns: 2
+          square: false
+          cards:
+            - type: custom:button-card
+              template: module_toggle_card
+              entity: switch.unifi_network_allow_iot_to_qnap_dns
+              name: IoT -> DNS
+              icon: mdi:dns
+            - type: custom:button-card
+              template: module_toggle_card
+              entity: switch.unifi_network_allow_trusted_to_iot
+              name: Trusted -> IoT
+              icon: mdi:swap-horizontal-bold
+            - type: custom:button-card
+              template: module_toggle_card
+              entity: switch.unifi_network_allow_ha_to_roborock_udp
+              name: HA -> Roborock UDP
+              icon: mdi:swap-vertical
+            - type: custom:button-card
+              template: module_toggle_card
+              entity: switch.unifi_network_allow_ha_to_roborock_local_tcp
+              name: HA -> Roborock TCP
+              icon: mdi:swap-vertical
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: device_tracker.unifi_default_52_54_00_c5_6e_05
+              name: AdGuard Primary (.11)
+              icon: mdi:shield-check-outline
+              state_display: >
+                [[[
+                  const value = String(entity?.state ?? '').toLowerCase();
+                  if (value === 'home') return 'Online';
+                  if (value === 'not_home') return 'Offline';
+                  return entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: device_tracker.homeassist
               name: Home Assistant (.12)
-            - entity: device_tracker.fritzbox_telefon
-              name: FRITZ!Box Telefonie-Client
+              icon: mdi:home-assistant
+              state_display: >
+                [[[
+                  const value = String(entity?.state ?? '').toLowerCase();
+                  if (value === 'home') return 'Online';
+                  if (value === 'not_home') return 'Offline';
+                  return entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: device_tracker.fritzbox_telefon
+              name: FRITZ!Box Telefonie
+              icon: mdi:phone-classic
+              state_display: >
+                [[[
+                  const value = String(entity?.state ?? '').toLowerCase();
+                  if (value === 'home') return 'Online';
+                  if (value === 'not_home') return 'Offline';
+                  return entity?.state ?? '—';
+                ]]]
     - cards:
         - type: heading
           heading: Untermenüs
