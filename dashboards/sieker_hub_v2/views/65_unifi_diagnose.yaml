@@ -1,0 +1,156 @@
+- title: Diagnose
+  path: unifi-diagnose
+  icon: mdi:bug-outline
+  subview: true
+  type: sections
+  max_columns: 3
+  sections:
+    - cards:
+        - type: heading
+          heading: Gerätezustände
+          heading_style: title
+        - type: grid
+          columns: 1
+          square: false
+          cards:
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.ucg_fiber_state
+              name: UCG Fiber
+              icon: mdi:router-network
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_8_poe_wohnzimmer_state
+              name: Switch Wohnzimmer
+              icon: mdi:switch
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_5_abstell_state
+              name: Switch Abstell
+              icon: mdi:switch
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_5_gast_state
+              name: Switch Gast
+              icon: mdi:switch
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_wall_state
+              name: AP Wall
+              icon: mdi:access-point
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_schlaf_state
+              name: AP Schlaf
+              icon: mdi:access-point
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_gast_state
+              name: AP Gast
+              icon: mdi:access-point
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+    - cards:
+        - type: heading
+          heading: Lastbild
+        - type: grid
+          columns: 1
+          square: false
+          cards:
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.ucg_fiber_clients
+              name: UCG Clients
+              icon: mdi:account-multiple-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_8_poe_wohnzimmer_clients
+              name: Switch Wohnzimmer Clients
+              icon: mdi:account-network-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_5_abstell_clients
+              name: Switch Abstell Clients
+              icon: mdi:account-network-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.usw_flex_2_5g_5_gast_clients
+              name: Switch Gast Clients
+              icon: mdi:account-network-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_wall_clients
+              name: AP Wall Clients
+              icon: mdi:account-network-outline
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.u7_pro_schlaf_clients
+              name: AP Schlaf Clients
+              icon: mdi:account-network-outline
+    - cards:
+        - type: heading
+          heading: Updates
+        - type: entities
+          entities:
+            - entity: update.ucg_fiber
+            - entity: update.usw_flex_2_5g_8_poe_wohnzimmer
+            - entity: update.usw_flex_2_5g_5_abstell
+            - entity: update.usw_flex_2_5g_5_gast
+            - entity: update.u7_pro_wall
+            - entity: update.u7_pro_schlaf
+            - entity: update.u7_pro_gast
+    - cards:
+        - type: heading
+          heading: WLAN Diagnose
+        - type: entities
+          entities:
+            - entity: switch.smallnet
+            - entity: sensor.smallnet
+            - entity: image.smallnet_qr_code
+            - entity: switch.smallnet_iot
+            - entity: sensor.smallnet_iot
+            - entity: image.smallnet_iot_qr_code
+            - entity: switch.guest
+            - entity: sensor.guest
+            - entity: image.guest_qr_code
+    - cards:
+        - type: heading
+          heading: Rollenmodell
+        - type: entities
+          entities:
+            - entity: device_tracker.ucg_fiber
+              name: UCG Fiber (Gateway)
+            - entity: device_tracker.fritzbox_telefon
+              name: FRITZ!Box (Telefonie)
+            - entity: device_tracker.nas8649a0
+              name: QNAP (.10)
+            - entity: device_tracker.unifi_default_52_54_00_c5_6e_05
+              name: AdGuard Primary (.11)
+            - entity: device_tracker.homeassist
+              name: Home Assistant (.12)

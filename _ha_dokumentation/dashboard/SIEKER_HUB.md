@@ -32,16 +32,16 @@ Stand jetzt:
 - das Rollläden-Modul ist in V2 bereits funktional aus dem bestehenden Hub
   gespiegelt
 - die restlichen Modul- und Alltags-Views `Räume`, `Wohnen`, `Steckdose Balkon`,
-  `USV`, `QNAP` und `Waschmaschine` sind ebenfalls funktional in V2 gespiegelt
+  `USV`, `QNAP`, `UniFi` und `Waschmaschine` sind ebenfalls funktional in V2 gespiegelt
 - die Roborock-Views leben in eigenen Dateien unter
   `dashboards/sieker_hub_v2/views/80_...` bis `92_...`
 - die Heating-Views leben in eigenen Dateien unter
   `dashboards/sieker_hub_v2/views/30_...` bis `33_...`
 - die Rollläden-Views leben in eigenen Dateien unter
   `dashboards/sieker_hub_v2/views/40_...` bis `43_...`
-- `Räume`, `Wohnen`, `Steckdose Balkon`, `USV`, `QNAP` und `Waschmaschine`
-  leben in eigenen Dateien unter `10_...`, `20_...`, `50_...`, `60_...`,
-  `62_...` bis `63_...` und `70_...`
+- `Räume`, `Wohnen`, `Steckdose Balkon`, `USV`, `QNAP`, `UniFi` und
+  `Waschmaschine` leben in eigenen Dateien unter `10_...`, `20_...`, `50_...`,
+  `60_...`, `62_...` bis `65_...` und `70_...`
 
 ## Navigationslogik
 
@@ -68,10 +68,11 @@ Stand jetzt:
 - Steckdose Balkon
 - USV
 - QNAP
+- UniFi
 - Waschmaschine
 - Roborock
 
-Kleine Geraetemodule wie `USV`, `QNAP` und `Waschmaschine` folgen derselben
+Kleine Geraetemodule wie `USV`, `QNAP`, `UniFi` und `Waschmaschine` folgen derselben
 kompakten Kartensprache wie `Home`, `Räume` und `Wohnen`, bleiben fachlich
 aber auf Status, Diagnose und Einordnung begrenzt.
 
@@ -194,6 +195,32 @@ Volumes.
 Kritische Sensorzustände werden im Modul zusätzlich farblich markiert, damit
 Temperatur-, SMART-, Link-, Fehler- und Belegungsprobleme direkt aus dem
 Kartenbild erkennbar sind.
+
+## UniFi-Modul
+
+Das Modul `UniFi` bündelt den produktiven Netzwerkzustand als kompakten
+Geräte-View.
+
+Grundlage fuer Struktur und Benennung ist die Netzwerkdokumentation unter
+`_netzwerk/netzwerk_dokumentation.md` (Stand 2026-04-10), insbesondere
+Segmentmodell, SSID-Rollen und aktive Kern-Policies.
+
+Der Top-Level-View ist in fünf Bloecke gegliedert:
+
+- `Übersicht` für Gateway-Status, Clients sowie CPU-/RAM- und Temperaturlage
+- `WAN Latenz` für Cloudflare-, Google- und Microsoft-RTT inklusive 24h-Verlauf
+- `Segmente & WLANs` für Subnetz-Kontext und SSID-Schalter/Clientzahlen
+  (`smallnet`, `smallnet-iot`, `Guest`)
+- `Policies & Dienste` für die dokumentierten Kern-Firewallregeln sowie
+  DNS-/Telefonie-Betriebsrollen
+- `Untermenüs` für den Diagnose-Einstieg
+- `Einordnung` als kurze Kontextkarte zur Trennung von Leitstand und Detailsicht
+
+Das Diagnose-Subview zeigt Gerätezustände (Gateway, Switches, APs),
+Last-/Clientbild, verfügbare Updates, WLAN-Diagnose inkl. QR-Codes sowie ein
+Rollenmodell der Infrastrukturpfade.
+Zusätzlich wird der UniFi-Zustand im `Home`-View als verdichtete Statuskarte
+gespiegelt.
 
 ## Steckdose-Balkon-Modul
 

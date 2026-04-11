@@ -251,6 +251,21 @@
                         if (!okValues.some((value) => statusRaw.includes(value))) return 'var(--error-color)';
                         return null;
                       ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.ucg_fiber_state
+              name: UniFi
+              icon: mdi:router-network
+              triggers_update:
+                - sensor.ucg_fiber_clients
+              state_display: >
+                [[[
+                  const stateRaw = String(entity?.state ?? '—');
+                  const stateLabel = stateRaw.replaceAll('_', ' ');
+                  const clients = Number(states['sensor.ucg_fiber_clients']?.state);
+                  if (Number.isFinite(clients)) return `${stateLabel} · ${clients} Clients`;
+                  return stateLabel;
+                ]]]
     - cards:
         - type: heading
           heading: Handlungsbedarf
@@ -335,6 +350,13 @@
               tap_action:
                 action: navigate
                 navigation_path: qnap
+            - type: custom:button-card
+              template: hub_nav_card
+              name: UniFi
+              icon: mdi:router-network
+              tap_action:
+                action: navigate
+                navigation_path: unifi
             - type: custom:button-card
               template: hub_nav_card
               name: Roborock

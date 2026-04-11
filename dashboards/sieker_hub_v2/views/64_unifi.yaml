@@ -1,0 +1,243 @@
+- title: UniFi
+  path: unifi
+  icon: mdi:router-network
+  type: sections
+  max_columns: 3
+  sections:
+    - cards:
+        - type: heading
+          heading: Übersicht
+          heading_style: title
+        - type: grid
+          columns: 1
+          square: false
+          cards:
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.ucg_fiber_state
+              name: Gateway
+              icon: mdi:router-network
+              state_display: >
+                [[[
+                  return String(entity?.state ?? '—').replaceAll('_', ' ');
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.ucg_fiber_clients
+              name: Clients gesamt
+              icon: mdi:devices
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value}` : entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: qnap_percent_card
+              entity: sensor.ucg_fiber_cpu_utilization
+              variables:
+                warn_threshold: 70
+                crit_threshold: 90
+              name: Gateway CPU
+              icon: mdi:chip
+            - type: custom:button-card
+              template: qnap_percent_card
+              entity: sensor.ucg_fiber_memory_utilization
+              variables:
+                warn_threshold: 70
+                crit_threshold: 90
+              name: Gateway RAM
+              icon: mdi:memory
+            - type: custom:button-card
+              template: qnap_high_metric_card
+              entity: sensor.ucg_fiber_ucg_fiber_cpu_temperature
+              variables:
+                warn_threshold: 65
+                crit_threshold: 80
+              name: Gateway CPU Temp
+              icon: mdi:thermometer
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value} °C` : entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: qnap_high_metric_card
+              entity: sensor.ucg_fiber_ucg_fiber_local_temperature
+              variables:
+                warn_threshold: 45
+                crit_threshold: 60
+              name: Gateway Temp
+              icon: mdi:thermometer-lines
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value} °C` : entity?.state ?? '—';
+                ]]]
+    - cards:
+        - type: heading
+          heading: WAN Latenz
+        - type: grid
+          columns: 1
+          square: false
+          cards:
+            - type: custom:button-card
+              template: qnap_high_metric_card
+              entity: sensor.ucg_fiber_cloudflare_wan_latency
+              variables:
+                warn_threshold: 35
+                crit_threshold: 80
+              name: Cloudflare
+              icon: mdi:cloud-outline
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value} ms` : entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: qnap_high_metric_card
+              entity: sensor.ucg_fiber_google_wan_latency
+              variables:
+                warn_threshold: 35
+                crit_threshold: 80
+              name: Google
+              icon: mdi:google
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value} ms` : entity?.state ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: qnap_high_metric_card
+              entity: sensor.ucg_fiber_microsoft_wan_latency
+              variables:
+                warn_threshold: 35
+                crit_threshold: 80
+              name: Microsoft
+              icon: mdi:microsoft
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value} ms` : entity?.state ?? '—';
+                ]]]
+            - type: history-graph
+              title: WAN-Latenz (24h)
+              hours_to_show: 24
+              refresh_interval: 60
+              entities:
+                - entity: sensor.ucg_fiber_cloudflare_wan_latency
+                - entity: sensor.ucg_fiber_google_wan_latency
+                - entity: sensor.ucg_fiber_microsoft_wan_latency
+    - cards:
+        - type: heading
+          heading: Segmente & WLANs
+        - type: grid
+          columns: 2
+          square: false
+          cards:
+            - type: custom:button-card
+              template: static_metric_card
+              name: Trusted
+              label: "192.168.178.0/24 · GW .1"
+              icon: mdi:shield-home
+            - type: custom:button-card
+              template: static_metric_card
+              name: IoT
+              label: "10.10.20.0/24 · GW .1"
+              icon: mdi:home-automation
+            - type: custom:button-card
+              template: static_metric_card
+              name: Guest
+              label: "10.10.30.0/24 · GW .1"
+              icon: mdi:account-group-outline
+            - type: tile
+              entity: switch.smallnet
+              name: smallnet
+              icon: mdi:wifi
+              features_position: bottom
+              vertical: false
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.smallnet
+              name: smallnet Clients
+              icon: mdi:account-multiple-outline
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value}` : entity?.state ?? '—';
+                ]]]
+            - type: tile
+              entity: switch.smallnet_iot
+              name: smallnet-iot
+              icon: mdi:wifi-cog
+              features_position: bottom
+              vertical: false
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.smallnet_iot
+              name: smallnet-iot Clients
+              icon: mdi:account-multiple-outline
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value}` : entity?.state ?? '—';
+                ]]]
+            - type: tile
+              entity: switch.guest
+              name: Guest
+              icon: mdi:wifi-star
+              features_position: bottom
+              vertical: false
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: sensor.guest
+              name: Guest Clients
+              icon: mdi:account-multiple-outline
+              state_display: >
+                [[[
+                  const value = Number(entity?.state);
+                  return Number.isFinite(value) ? `${value}` : entity?.state ?? '—';
+                ]]]
+    - cards:
+        - type: heading
+          heading: Policies & Dienste
+        - type: entities
+          entities:
+            - entity: switch.unifi_network_allow_iot_to_qnap_dns
+              name: Allow IoT to QNAP DNS (Legacy-Name)
+            - entity: switch.unifi_network_allow_trusted_to_iot
+              name: Allow Trusted to IoT
+            - entity: switch.unifi_network_allow_ha_to_roborock_udp
+              name: Allow HA to Roborock UDP
+            - entity: switch.unifi_network_allow_ha_to_roborock_local_tcp
+              name: Allow HA to Roborock TCP
+            - entity: device_tracker.unifi_default_52_54_00_c5_6e_05
+              name: adguard-ubuntu (.11)
+            - entity: device_tracker.homeassist
+              name: Home Assistant (.12)
+            - entity: device_tracker.fritzbox_telefon
+              name: FRITZ!Box Telefonie-Client
+    - cards:
+        - type: heading
+          heading: Untermenüs
+        - type: grid
+          columns: 1
+          square: false
+          cards:
+            - type: custom:button-card
+              template: hub_nav_card
+              name: Diagnose
+              icon: mdi:bug-outline
+              tap_action:
+                action: navigate
+                navigation_path: unifi-diagnose
+    - cards:
+        - type: heading
+          heading: Einordnung
+        - type: custom:button-card
+          template: info_panel_card
+          name: UniFi
+          label: >
+            Verdichteter Netzwerkzustand mit Gateway-Gesundheit, WAN-Latenz und
+            WLAN-Status. Detaildiagnose ist als separates Untermenü gehalten, um
+            den Top-Level-View kompakt und operator-tauglich zu halten.
+          icon: mdi:router-network
