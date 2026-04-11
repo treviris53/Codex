@@ -4,19 +4,19 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Geplanter UniFi-Switch-Aufbau - Zielbild fuer VLAN-faehige Verteilung" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Produktiver UniFi-Switch-Aufbau - Ist-Stand (UniFi Topology 2026-04-08)" vertex="1">
           <mxGeometry height="40" width="1300" x="40" y="20" as="geometry" />
         </mxCell>
         <mxCell id="legend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Legende&#xa;Trunk / Backbone = Trusted + IoT + Guest&#xa;Access Trusted = nur 192.168.178.0/24&#xa;Access IoT = nur 10.10.20.0/24" vertex="1">
           <mxGeometry height="90" width="380" x="1430" y="30" as="geometry" />
         </mxCell>
-        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="UCGF&lt;br&gt;WAN -&amp;gt; FRITZ!Box / Upstream&lt;br&gt;LAN4(POE+) -&amp;gt; Abstellraum Flex Mini (Trunk)&lt;br&gt;LAN2 -&amp;gt; AVM1220 Powerline (IoT)&lt;br&gt;LAN3 / LAN1 Reserve" vertex="1">
+        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=13;" value="UCGF&lt;br&gt;WAN: PPPoE ueber DrayTek (VLAN 7)&lt;br&gt;LAN1 -&amp;gt; FRITZ!Box Telefonie (Client)&lt;br&gt;LAN2 -&amp;gt; AVM1220 Powerline (IoT)&lt;br&gt;LAN4 -&amp;gt; USW Flex 2.5G Abstell (Trunk)" vertex="1">
           <mxGeometry height="140" width="280" x="60" y="170" as="geometry" />
         </mxCell>
         <mxCell id="powerline" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=12;" value="AVM1220 Powerline&#xa;Access IoT&#xa;Keller / AVM1620 / Waschmaschine" vertex="1">
           <mxGeometry height="90" width="250" x="60" y="380" as="geometry" />
         </mxCell>
-        <mxCell id="abstell" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Abstellraum&#xa;UniFi Switch Flex Mini 2.5G" vertex="1">
+        <mxCell id="abstell" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Abstellraum&#xa;USW Flex 2.5G" vertex="1">
           <mxGeometry height="380" width="420" x="420" y="110" as="geometry" />
         </mxCell>
         <mxCell id="ab-p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Port 1&#xa;Uplink vom UCGF&#xa;Trunk" vertex="1">
@@ -34,7 +34,7 @@
         <mxCell id="ab-p5" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Port 5&#xa;Schlafzimmer U7 Pro via Injector&#xa;AP-Trunk" vertex="1">
           <mxGeometry height="80" width="190" x="540" y="390" as="geometry" />
         </mxCell>
-        <mxCell id="gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Gastzimmer&#xa;UniFi Switch Flex Mini 2.5G" vertex="1">
+        <mxCell id="gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Gastzimmer&#xa;USW Flex 2.5G" vertex="1">
           <mxGeometry height="300" width="420" x="930" y="110" as="geometry" />
         </mxCell>
         <mxCell id="gast-p1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Port 1&#xa;Uplink vom Abstellraum&#xa;Trunk" vertex="1">
@@ -46,13 +46,13 @@
         <mxCell id="gast-p3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Port 3&#xa;U7 Pro Gast via 2.5G PoE+ Injector&#xa;AP-Trunk" vertex="1">
           <mxGeometry height="90" width="180" x="960" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="gast-p45" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Port 4 / 5&#xa;Reserve oder Trusted-Endgeraete" vertex="1">
+        <mxCell id="gast-p45" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=12;" value="Port 4 / 5&#xa;weitere Geraete am USW oder WLAN" vertex="1">
           <mxGeometry height="70" width="150" x="1170" y="290" as="geometry" />
         </mxCell>
-        <mxCell id="sx105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Netgear SX105&#xa;10G-Insel im Trusted-Netz&#xa;QNAP&#xa;Mac mini&#xa;optionale weitere 10G-Clients" vertex="1">
+        <mxCell id="sx105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Netgear SX105&#xa;10G-Insel im Trusted-Netz&#xa;QNAP&#xa;Laptop" vertex="1">
           <mxGeometry height="120" width="220" x="1410" y="160" as="geometry" />
         </mxCell>
-        <mxCell id="wohn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Wohnzimmer&#xa;UniFi Switch Flex 8 PoE 2.5G" vertex="1">
+        <mxCell id="wohn" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Wohnzimmer&#xa;USW Flex 2.5G 8 PoE" vertex="1">
           <mxGeometry height="380" width="560" x="230" y="590" as="geometry" />
         </mxCell>
         <mxCell id="wohn-note" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Versorgung ueber Ubiquiti 10G PoE++ Adapter (60W)" vertex="1">
@@ -105,3 +105,4 @@
     </mxGraphModel>
   </diagram>
 </mxfile>
+

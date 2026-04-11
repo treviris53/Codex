@@ -4,7 +4,7 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Heimnetz - Physische Verkabelung nach UCGF-Migration" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Heimnetz - Physische Verkabelung (UniFi Topology Stand 2026-04-08)" vertex="1">
           <mxGeometry height="40" width="1100" x="30" y="20" as="geometry" />
         </mxCell>
         <mxCell id="note-cat" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Verkabelung laut LAN-Anschluss.xlsx&#xa;Backbone / Raumverkabelung: Cat 6a" vertex="1">
@@ -13,22 +13,22 @@
         <mxCell id="room-abstell" parent="1" style="rounded=1;whiteSpace=wrap;html=1;strokeWidth=2;fillColor=#f5f5f5;strokeColor=#666666;verticalAlign=top;align=center;spacingTop=8;spacingLeft=8;fontSize=16;fontStyle=1;" value="Abstellraum" vertex="1">
           <mxGeometry height="320" width="380" x="40" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="dsl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="DSL-Anschluss" vertex="1">
+        <mxCell id="dsl" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="Internet / DSL" vertex="1">
           <mxGeometry height="60" width="120" x="70" y="150" as="geometry" />
         </mxCell>
         <mxCell id="ljOclX8wCjys2659AfBT-2" edge="1" parent="1" source="fritz" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" target="ucgf">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="fritz" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="FRITZ!Box 7590 AX" vertex="1">
+        <mxCell id="fritz" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="DrayTek Vigor 167&#xa;Bridge / Modem" vertex="1">
           <mxGeometry height="60" width="140" x="220" y="150" as="geometry" />
         </mxCell>
-        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="UCGF&#xa;WAN an FRITZ!Box&#xa;LAN 2.5G" vertex="1">
+        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="UCGF&#xa;WAN PPPoE (VLAN 7)&#xa;LAN 2.5G" vertex="1">
           <mxGeometry height="80" width="120" x="70" y="250" as="geometry" />
         </mxCell>
         <mxCell id="ljOclX8wCjys2659AfBT-3" edge="1" parent="1" source="sx105" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0;exitY=1;exitDx=0;exitDy=0;entryX=1;entryY=0;entryDx=0;entryDy=0;" target="ha">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="sx105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="TP-Link TL-SX105&#xa;Uplink / Verteilung" vertex="1">
+        <mxCell id="sx105" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="USW Flex 2.5G Abstell&#xa;Backbone / Verteilung" vertex="1">
           <mxGeometry height="80" width="140" x="220" y="250" as="geometry" />
         </mxCell>
         <mxCell id="ha" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Home Assistant" vertex="1">
@@ -43,34 +43,34 @@
         <mxCell id="dose-gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="LAN-Dose Gast" vertex="1">
           <mxGeometry height="50" width="120" x="1340" y="180" as="geometry" />
         </mxCell>
-        <mxCell id="sx1008" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="TP-Link TL-SX1008&#xa;Core Switch" vertex="1">
+        <mxCell id="sx1008" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="USW Flex 2.5G Gast&#xa;Managed Switch" vertex="1">
           <mxGeometry height="70" width="140" x="1500" y="170" as="geometry" />
         </mxCell>
-        <mxCell id="qnap10g" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="QNAP 10G" vertex="1">
+        <mxCell id="qnap10g" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="QNAP&#xa;(am SX105)" vertex="1">
           <mxGeometry height="50" width="100" x="1340" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="macmini" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Mac mini M2 10G" vertex="1">
+        <mxCell id="macmini" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Netgear SX105&#xa;10G-Insel" vertex="1">
           <mxGeometry height="50" width="120" x="1460" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="laptop" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="Laptop 10G" vertex="1">
+        <mxCell id="laptop" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="Laptop&#xa;(am SX105)" vertex="1">
           <mxGeometry height="50" width="110" x="1600" y="280" as="geometry" />
         </mxCell>
         <mxCell id="canon" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="Canon PRO-1000" vertex="1">
           <mxGeometry height="50" width="90" x="1730" y="280" as="geometry" />
         </mxCell>
-        <mxCell id="qnap25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="QNAP 2.5G" vertex="1">
+        <mxCell id="qnap25" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=12;" value="Weitere Geraete&#xa;am USW/WLAN" vertex="1">
           <mxGeometry height="50" width="100" x="1340" y="360" as="geometry" />
         </mxCell>
-        <mxCell id="yuanley" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="Yuanley YS25-0801" vertex="1">
+        <mxCell id="yuanley" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=12;" value="WLAN-Cluster Gastzimmer" vertex="1">
           <mxGeometry height="70" width="160" x="1480" y="350" as="geometry" />
         </mxCell>
-        <mxCell id="hp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="HP Pro 9022e" vertex="1">
+        <mxCell id="hp" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="HP Pro 9022e&#xa;(USW/WLAN)" vertex="1">
           <mxGeometry height="50" width="110" x="1660" y="360" as="geometry" />
         </mxCell>
         <mxCell id="gast-tv" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=12;" value="Fernseher" vertex="1">
           <mxGeometry height="50" width="100" x="1340" y="440" as="geometry" />
         </mxCell>
-        <mxCell id="poe-gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="PoE+ Adapter&#xa;2.5G" vertex="1">
+        <mxCell id="poe-gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="U7 Gast / PoE-Pfad" vertex="1">
           <mxGeometry height="60" width="120" x="1480" y="440" as="geometry" />
         </mxCell>
         <mxCell id="u7-gast" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="U7-Pro Gast" vertex="1">
@@ -106,7 +106,7 @@
         <mxCell id="dose-schlaf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="LAN-Dose Schlaf" vertex="1">
           <mxGeometry height="50" width="130" x="90" y="550" as="geometry" />
         </mxCell>
-        <mxCell id="poe-schlaf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="PoE+ Adapter&#xa;2.5G" vertex="1">
+        <mxCell id="poe-schlaf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="U7 Gast / PoE-Pfad" vertex="1">
           <mxGeometry height="60" width="120" x="250" y="540" as="geometry" />
         </mxCell>
         <mxCell id="u7-schlaf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=12;" value="U7-Pro Schlafzimmer" vertex="1">
@@ -146,13 +146,13 @@
         <mxCell id="e9" edge="1" parent="1" source="dose-gast" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="sx1008">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e10" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="qnap10g">
+        <mxCell id="e10" edge="1" parent="1" source="macmini" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="qnap10g">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e11" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="macmini">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
-        <mxCell id="e12" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="laptop">
+        <mxCell id="e12" edge="1" parent="1" source="macmini" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="laptop">
           <mxGeometry relative="1" as="geometry" />
         </mxCell>
         <mxCell id="e13" edge="1" parent="1" source="sx1008" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="canon">
@@ -209,3 +209,4 @@
     </mxGraphModel>
   </diagram>
 </mxfile>
+
