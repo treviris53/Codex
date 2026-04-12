@@ -87,29 +87,6 @@ notify:
 lovelace:
   mode: storage
   dashboards:
-    roborock-dashboard:
-      mode: yaml
-      title: Roborock
-      icon: mdi:robot-vacuum
-      show_in_sidebar: true
-      require_admin: false
-      filename: dashboards/roborock.yaml
-
-    sieker-dashboard:
-      mode: yaml
-      title: Sieker Wohnung
-      icon: mdi:home
-      show_in_sidebar: true
-      require_admin: false
-      filename: dashboards/sieker_dashboard.yaml
-
-    sieker-hub-dashboard:
-      mode: yaml
-      title: Sieker Hub
-      icon: mdi:view-dashboard
-      show_in_sidebar: true
-      require_admin: false
-      filename: dashboards/sieker_hub.yaml
 
     sieker-hub-v2-dashboard:
       mode: yaml
