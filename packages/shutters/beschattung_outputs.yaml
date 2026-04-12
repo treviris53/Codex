@@ -26,25 +26,38 @@ automation:
           # Geometrisch/fachlich garantierter Ausschluss: Die Ost-/West-
           # Sonnenwinkelbereiche überlappen nicht. Diese Abbildung auf genau
           # einen Output-Boolean ist daher keine Priorisierungslogik.
-          target_on: >-
-            {% if is_state('binary_sensor.beschattung_west_aktiv', 'on') %}
-              input_boolean.beschattung_west
-            {% elif is_state('binary_sensor.beschattung_ost_aktiv', 'on') %}
-              input_boolean.beschattung_ost
-            {% else %}
-            {% endif %}
+          west_should_be_on: "{{ is_state('binary_sensor.beschattung_west_aktiv', 'on') }}"
+          ost_should_be_on: "{{ is_state('binary_sensor.beschattung_ost_aktiv', 'on') }}"
 
-      # Erst alles aus (definierter Zustand)
-      - service: input_boolean.turn_off
-        target:
-          entity_id:
-            - input_boolean.beschattung_ost
-            - input_boolean.beschattung_west
+      # Write only on effective state changes to avoid OFF->ON pulse bounce.
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ west_should_be_on and is_state('input_boolean.beschattung_west', 'off') }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.beschattung_west
+          - conditions:
+              - condition: template
+                value_template: "{{ (not west_should_be_on) and is_state('input_boolean.beschattung_west', 'on') }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.beschattung_west
 
-      # Dann genau einen an (wenn überhaupt einer aktiv sein soll)
-      - condition: template
-        value_template: "{{ target_on | trim | length > 0 }}"
-
-      - service: input_boolean.turn_on
-        data:
-          entity_id: "{{ target_on | trim }}"
+      - choose:
+          - conditions:
+              - condition: template
+                value_template: "{{ ost_should_be_on and is_state('input_boolean.beschattung_ost', 'off') }}"
+            sequence:
+              - service: input_boolean.turn_on
+                target:
+                  entity_id: input_boolean.beschattung_ost
+          - conditions:
+              - condition: template
+                value_template: "{{ (not ost_should_be_on) and is_state('input_boolean.beschattung_ost', 'on') }}"
+            sequence:
+              - service: input_boolean.turn_off
+                target:
+                  entity_id: input_boolean.beschattung_ost
