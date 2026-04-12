@@ -1,0 +1,69 @@
+- title: Beschattung Parameter
+  path: rollladen-beschattung-parameter
+  icon: mdi:blinds-horizontal-closed
+  subview: true
+  type: sections
+  max_columns: 3
+  sections:
+    - cards:
+        - type: heading
+          heading: Entscheidung Ost/West
+        - type: entities
+          title: Beschattungsposition
+          show_header_toggle: false
+          entities:
+            - entity: input_number.rollladen_beschattung_pos_ost
+            - entity: input_number.rollladen_beschattung_pos_west
+        - type: entities
+          title: Schwellenwerte
+          show_header_toggle: false
+          entities:
+            - entity: input_number.beschattung_elevation_min
+            - entity: input_number.beschattung_sommer_temp_min
+            - entity: input_number.beschattung_azimut_ost_min
+            - entity: input_number.beschattung_azimut_ost_max
+            - entity: input_number.beschattung_azimut_west_min
+            - entity: input_number.beschattung_azimut_west_max
+            - entity: input_number.beschattung_lux_ost_min
+            - entity: input_number.beschattung_lux_west_min
+            - entity: input_number.beschattung_temp_ost_min
+            - entity: input_number.beschattung_temp_west_min
+    - cards:
+        - type: heading
+          heading: Hysterese
+        - type: entities
+          title: Stabilisierung
+          show_header_toggle: false
+          entities:
+            - entity: input_number.beschattung_lux_ost_hysterese
+            - entity: input_number.beschattung_lux_west_hysterese
+            - entity: input_number.beschattung_temp_ost_hysterese
+            - entity: input_number.beschattung_temp_west_hysterese
+        - type: custom:button-card
+          template: info_panel_card
+          name: Wirkung
+          icon: mdi:information-outline
+          label: >
+            Bei fallenden Werten bleibt Beschattung bis (Schwellwert - Hysterese) aktiv.
+            Bei steigenden Werten wird erst ab (Schwellwert + Hysterese) wieder aktiviert.
+    - cards:
+        - type: heading
+          heading: Live Diagnose
+        - type: entities
+          title: West Fokus
+          show_header_toggle: false
+          entities:
+            - entity: sensor.lichtsensor_schlafzimmer_illuminance
+            - entity: binary_sensor.beschattung_lux_west_ok
+            - entity: sensor.beschattung_diff_lux_west
+            - entity: binary_sensor.beschattung_west_aktiv
+            - entity: sensor.beschattung_debug_west
+        - type: entities
+          title: Ost Fokus
+          show_header_toggle: false
+          entities:
+            - entity: sensor.balkon_lichtsensor_durchschnittliche_beleuchtungsstarke
+            - entity: binary_sensor.beschattung_lux_ost_ok
+            - entity: sensor.beschattung_diff_lux_ost
+            - entity: binary_sensor.beschattung_ost_aktiv
+            - entity: sensor.beschattung_debug_ost

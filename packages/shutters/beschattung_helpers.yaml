@@ -1,4 +1,6 @@
-# Version 1.0.0
+# Version 1.1.0
+# Migration note (2026-04-12): Added adjustable hysteresis helpers for
+# lux/temperature gating to stabilize Beschattung decisions around thresholds.
 ########################################
 # Beschattung - komplett parametrierbar
 # Outputs fix: input_boolean.beschattung_ost / input_boolean.beschattung_west
@@ -100,7 +102,7 @@ input_number:
     unit_of_measurement: "°C"
     mode: box
     icon: mdi:thermometer
-    
+
   beschattung_temp_west_min:
     name: "Temp West (Schlafzimmer) min"
     min: 10
@@ -109,3 +111,43 @@ input_number:
     unit_of_measurement: "°C"
     mode: box
     icon: mdi:thermometer
+
+  beschattung_lux_ost_hysterese:
+    name: "Lux Ost Hysterese"
+    min: 0
+    max: 2000
+    step: 25
+    unit_of_measurement: "lx"
+    mode: box
+    icon: mdi:chart-bell-curve-cumulative
+    initial: 200
+
+  beschattung_lux_west_hysterese:
+    name: "Lux West Hysterese"
+    min: 0
+    max: 2000
+    step: 25
+    unit_of_measurement: "lx"
+    mode: box
+    icon: mdi:chart-bell-curve-cumulative
+    initial: 300
+
+  beschattung_temp_ost_hysterese:
+    name: "Temp Ost Hysterese"
+    min: 0
+    max: 3
+    step: 0.1
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:thermometer-lines
+    initial: 0.3
+
+  beschattung_temp_west_hysterese:
+    name: "Temp West Hysterese"
+    min: 0
+    max: 3
+    step: 0.1
+    unit_of_measurement: "°C"
+    mode: box
+    icon: mdi:thermometer-lines
+    initial: 0.3

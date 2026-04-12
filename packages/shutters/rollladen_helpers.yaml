@@ -1,4 +1,6 @@
-# Version: 1.0.0
+# Version: 1.1.0
+# Migration note (2026-04-12): Added adjustable shading target positions for
+# Ost/West to support sensor placement constraints (e.g. West lux sensor behind shutter).
 # Ownership: Benutzer-nahe Zeitfenster-/Offset-Helper leben hier; Runtime-Flags
 # bleiben explizit getrennt. Ausfuehrungslogik liegt nicht in dieser Datei.
 ###############################################################################
@@ -103,6 +105,26 @@ input_number:
     step: 1
     unit_of_measurement: "%"
     mode: box
+
+  rollladen_beschattung_pos_ost:
+    name: Rollladen Beschattung Position Ost
+    icon: mdi:blinds-horizontal
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    initial: 33
+
+  rollladen_beschattung_pos_west:
+    name: Rollladen Beschattung Position West
+    icon: mdi:blinds-horizontal
+    min: 0
+    max: 100
+    step: 1
+    unit_of_measurement: "%"
+    mode: box
+    initial: 33
 
 input_boolean:
   # Ownership: rollladen_override_* sind manuelle Signal-Helper; der Core

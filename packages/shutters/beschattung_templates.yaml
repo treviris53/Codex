@@ -1,7 +1,9 @@
-# Version: 1.0.1
+# Version: 1.1.0
 # Migration note (2026-04-05): West temperature source moved from the retired
 # FRITZ repeater sensor to sensor.temperatur_sensor_temperatur_dht11. Keep the
 # internal freigabe reference aligned with the active runtime entity ID.
+# Migration note (2026-04-12): Added lux/temperature hysteresis around
+# threshold checks to reduce oscillation near cutoff values.
 # Ownership: Diese Templates treffen die fachliche Beschattungsentscheidung.
 # Nachgelagerte Dateien konsumieren nur die resultierenden Binary-Sensoren bzw.
 # die daraus abgeleiteten Output-Booleans und duplizieren die Entscheidung nicht.
@@ -224,10 +226,23 @@ template:
         state: >
           {% set lx = states('sensor.balkon_lichtsensor_durchschnittliche_beleuchtungsstarke') | float(-999) %}
           {% set thr = states('input_number.beschattung_lux_ost_min') | float(1200) %}
-          {{ lx >= thr }}
+          {% set hys = states('input_number.beschattung_lux_ost_hysterese') | float(0) %}
+          {% set was_on = is_state('binary_sensor.beschattung_lux_ost_ok', 'on') %}
+          {% set on_threshold = thr + hys %}
+          {% set off_threshold = thr - hys %}
+          {{ lx >= (off_threshold if was_on else on_threshold) }}
         attributes:
           value: "{{ states('sensor.balkon_lichtsensor_durchschnittliche_beleuchtungsstarke') | float(0) }}"
           threshold: "{{ states('input_number.beschattung_lux_ost_min') | float(0) }}"
+          hysteresis: "{{ states('input_number.beschattung_lux_ost_hysterese') | float(0) }}"
+          on_threshold: >
+            {% set thr = states('input_number.beschattung_lux_ost_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_lux_ost_hysterese') | float(0) %}
+            {{ (thr + hys) | round(0) }}
+          off_threshold: >
+            {% set thr = states('input_number.beschattung_lux_ost_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_lux_ost_hysterese') | float(0) %}
+            {{ (thr - hys) | round(0) }}
           diff: "{{ states('sensor.beschattung_diff_lux_ost') | float(0) }}"
 
       # --- Lux West ---
@@ -237,10 +252,23 @@ template:
         state: >
           {% set lx = states('sensor.lichtsensor_schlafzimmer_illuminance') | float(-999) %}
           {% set thr = states('input_number.beschattung_lux_west_min') | float(700) %}
-          {{ lx >= thr }}
+          {% set hys = states('input_number.beschattung_lux_west_hysterese') | float(0) %}
+          {% set was_on = is_state('binary_sensor.beschattung_lux_west_ok', 'on') %}
+          {% set on_threshold = thr + hys %}
+          {% set off_threshold = thr - hys %}
+          {{ lx >= (off_threshold if was_on else on_threshold) }}
         attributes:
           value: "{{ states('sensor.lichtsensor_schlafzimmer_illuminance') | float(0) }}"
           threshold: "{{ states('input_number.beschattung_lux_west_min') | float(0) }}"
+          hysteresis: "{{ states('input_number.beschattung_lux_west_hysterese') | float(0) }}"
+          on_threshold: >
+            {% set thr = states('input_number.beschattung_lux_west_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_lux_west_hysterese') | float(0) %}
+            {{ (thr + hys) | round(0) }}
+          off_threshold: >
+            {% set thr = states('input_number.beschattung_lux_west_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_lux_west_hysterese') | float(0) %}
+            {{ (thr - hys) | round(0) }}
           diff: "{{ states('sensor.beschattung_diff_lux_west') | float(0) }}"
 
       # --- Temp Ost ---
@@ -251,10 +279,23 @@ template:
         state: >
           {% set t = states('sensor.kuche_wandthermostat_temperatur') | float(-999) %}
           {% set thr = states('input_number.beschattung_temp_ost_min') | float(22) %}
-          {{ t >= thr }}
+          {% set hys = states('input_number.beschattung_temp_ost_hysterese') | float(0) %}
+          {% set was_on = is_state('binary_sensor.beschattung_temp_ost_ok', 'on') %}
+          {% set on_threshold = thr + hys %}
+          {% set off_threshold = thr - hys %}
+          {{ t >= (off_threshold if was_on else on_threshold) }}
         attributes:
           value: "{{ states('sensor.kuche_wandthermostat_temperatur') | float(0) }}"
           threshold: "{{ states('input_number.beschattung_temp_ost_min') | float(0) }}"
+          hysteresis: "{{ states('input_number.beschattung_temp_ost_hysterese') | float(0) }}"
+          on_threshold: >
+            {% set thr = states('input_number.beschattung_temp_ost_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_temp_ost_hysterese') | float(0) %}
+            {{ (thr + hys) | round(1) }}
+          off_threshold: >
+            {% set thr = states('input_number.beschattung_temp_ost_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_temp_ost_hysterese') | float(0) %}
+            {{ (thr - hys) | round(1) }}
           diff: "{{ states('sensor.beschattung_diff_temp_ost') | float(0) }}"
 
       # --- Temp West ---
@@ -265,10 +306,23 @@ template:
         state: >
           {% set t = states('sensor.temperatur_sensor_temperatur_dht11') | float(-999) %}
           {% set thr = states('input_number.beschattung_temp_west_min') | float(22.5) %}
-          {{ t >= thr }}
+          {% set hys = states('input_number.beschattung_temp_west_hysterese') | float(0) %}
+          {% set was_on = is_state('binary_sensor.beschattung_temp_west_ok', 'on') %}
+          {% set on_threshold = thr + hys %}
+          {% set off_threshold = thr - hys %}
+          {{ t >= (off_threshold if was_on else on_threshold) }}
         attributes:
           value: "{{ states('sensor.temperatur_sensor_temperatur_dht11') | float(0) }}"
           threshold: "{{ states('input_number.beschattung_temp_west_min') | float(0) }}"
+          hysteresis: "{{ states('input_number.beschattung_temp_west_hysterese') | float(0) }}"
+          on_threshold: >
+            {% set thr = states('input_number.beschattung_temp_west_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_temp_west_hysterese') | float(0) %}
+            {{ (thr + hys) | round(1) }}
+          off_threshold: >
+            {% set thr = states('input_number.beschattung_temp_west_min') | float(0) %}
+            {% set hys = states('input_number.beschattung_temp_west_hysterese') | float(0) %}
+            {{ (thr - hys) | round(1) }}
           diff: "{{ states('sensor.beschattung_diff_temp_west') | float(0) }}"
 
       # --- Endzustände Ost/West inkl. Debug ---

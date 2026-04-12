@@ -97,6 +97,7 @@ Zeitfenster, Offsets, Override-Zustand und Automatik-Diagnose.
 | `input_datetime.rollladen_ost_plug_open_end` | Ende des Ost-Steckdosenfensters |
 | `input_number.rollladen_offset_morgen_min` | Minuten-Offset relativ zum Sonnenaufgang |
 | `input_number.rollladen_offset_abend_min` | Minuten-Offset relativ zum Sonnenuntergang |
+| `input_number.rollladen_beschattung_pos_ost/west` | Zielposition bei aktiver Beschattung je Seite |
 | `input_datetime.rollladen_last_auto_ost/west/nord` | Zeitstempel letzter Automatikfahrt |
 | `input_number.rollladen_last_auto_pos_ost/west/nord` | Letzte Automatik-Zielposition |
 
@@ -115,6 +116,8 @@ Diese Datei liefert die parametrierbaren Schwellwerte fuer die fachliche Beschat
 | Aussentemperatur | `beschattung_sommer_temp_min` |
 | Licht | `beschattung_lux_ost_min`, `beschattung_lux_west_min` |
 | Raumtemperatur | `beschattung_temp_ost_min`, `beschattung_temp_west_min` |
+| Hysterese Licht | `beschattung_lux_ost_hysterese`, `beschattung_lux_west_hysterese` |
+| Hysterese Raumtemperatur | `beschattung_temp_ost_hysterese`, `beschattung_temp_west_hysterese` |
 
 ## `packages/shutters/beschattung_templates.yaml`
 
@@ -170,8 +173,9 @@ Diese Automation bildet die Beschattungsentscheidung auf die Signalebene ab:
 ### Ablauf
 
 1. Beschattungs-Aktivsensoren oder HA-Start triggern.
-2. Zuerst werden beide Output-Booleans ausgeschaltet.
-3. Danach wird, falls vorhanden, genau ein Ziel-Boolean wieder eingeschaltet.
+2. Ost-/West-Output werden zustandsabhaengig nur dann geschrieben, wenn sich
+   der jeweilige Sollzustand effektiv geaendert hat.
+3. Dadurch werden kuenstliche OFF->ON-Pulse auf den Output-Booleans vermieden.
 
 Hinweis: Laut Kommentar ist dies keine Priorisierungslogik, sondern eine Abbildung
 aufgrund geometrisch nicht ueberlappender Ost-/West-Sonnenwinkelbereiche.
@@ -208,13 +212,13 @@ Reihenfolge:
 2. Wenn Steckdose morgens im konfigurierten Fenster aktiv ist -> `100`
 3. Wenn Steckdose abends ausserhalb Day-Window aktiv ist, aber vor `latest_close` -> `100`
 4. Wenn nicht Day-Window -> `0`
-5. Wenn Beschattung aktiv -> `33`
+5. Wenn Beschattung aktiv -> `input_number.rollladen_beschattung_pos_ost`
 6. Sonst -> `100`
 
 #### West
 
 1. Wenn nicht Day-Window -> `0`
-2. Wenn Beschattung aktiv -> `33`
+2. Wenn Beschattung aktiv -> `input_number.rollladen_beschattung_pos_west`
 3. Sonst -> `100`
 
 #### Nord
@@ -339,7 +343,7 @@ Wichtige Attribute:
 Die Shutter-App besitzt im aktuellen Sieker Hub einen klaren Fachmodul-Einstieg.
 Parallel dazu existiert derselbe Zuschnitt jetzt auch modular in
 `dashboards/sieker_hub_v2/views/40_rollladen.yaml` bis
-`dashboards/sieker_hub_v2/views/43_rollladen_tuning.yaml`.
+`dashboards/sieker_hub_v2/views/44_rollladen_beschattung_parameter.yaml`.
 
 ### Subviews in `sieker_hub.yaml`
 
@@ -347,6 +351,7 @@ Parallel dazu existiert derselbe Zuschnitt jetzt auch modular in
 - `path: rollladen-diagnose`
 - `path: rollladen-service`
 - `path: rollladen-tuning`
+- `path: rollladen-beschattung-parameter`
 
 ### Inhalte des Hub-Einstiegs `rollladen`
 
@@ -374,6 +379,7 @@ Parallel dazu existiert derselbe Zuschnitt jetzt auch modular in
 | Safe-Einstiege | Manuell ausloesbare Apply-Skripte `Apply Ost`, `Apply West` und `Apply Nord` als direkte Safe-Einstiege |
 | Notfallbedienung | Bewusst getrennter Service-/Notfallbereich fuer Covers |
 | Alle Rollläden | Gemeinsame Steuerung fuer `cover.rollladen_all`, funktional unveraendert |
+| Beschattung Parameter | Navigation auf dedizierten Beschattungs-Parameter-Subview |
 
 Hinweis zur V2-Migration:
 
@@ -387,6 +393,14 @@ Hinweis zur V2-Migration:
 | Zeitregeln | Automatik-Schalter, Day-Window, Open-/Close-Policies und Offsets |
 | Beschattung | Parameter fuer Azimut, Elevation, Lux und Temperatur |
 | Diagnosewerte | Live- und Diff-Sensoren fuer die Parametrierung; Parameter bleiben direkt editierbar |
+
+### Inhalte der Hub-Ansicht `rollladen-beschattung-parameter`
+
+| Bereich | Inhalt |
+| --- | --- |
+| Entscheidung Ost/West | Alle fachlichen Schwellwerte fuer Azimut, Elevation, Sommer-Temp, Lux und Raumtemperatur |
+| Hysterese | Separate Hysterese-Parameter fuer Lux und Raumtemperatur je Seite |
+| Live Diagnose | Fokus auf Ost/West-Livewerte, Diffs, Aktiv-Sensoren und Debug-Text |
 
 ## End-to-End-Datenfluss
 
@@ -450,6 +464,10 @@ Hinweis zur V2-Migration:
 
 - Die Zielpositionsentscheidung ist zentral in `rollladen_time_window.yaml` konzentriert.
 - Beschattungsentscheidungen entstehen ausschliesslich in `beschattung_templates.yaml`.
+- Lux- und Raumtemperaturpruefungen in der Beschattung nutzen Hysterese
+  (ein/aus mit getrennten Schwellwerten), um Flattern nahe Grenzwerten zu reduzieren.
+- Beschattungs-Zielpositionen fuer Ost/West sind separat konfigurierbar, um
+  lokale Sensorpositionen (z. B. West-Luxsensor hinter Rollladen) zu beruecksichtigen.
 - Nord bleibt bewusst asymmetrisch: eigenes Apply, aber kein manueller Override-Boolean-Pfad.
 - Legacy-/Kompatibilitaets-Defaults fuer das Ost-Steckdosenfenster bleiben dokumentiert bestehen.
 

@@ -81,3 +81,20 @@
           name: Rollläden Alle
           features:
             - type: cover-position
+    - cards:
+        - type: heading
+          heading: Beschattung Parameter
+        - type: custom:button-card
+          template: info_panel_card
+          name: Entscheidungsparameter
+          label: >
+            Öffnet die dedizierte Parameterseite für Beschattung inkl. Hysterese.
+            Dort kannst du Schwellenwerte und Stabilisierung getrennt pflegen.
+          icon: mdi:tune-variant
+        - type: custom:button-card
+          template: hub_nav_card
+          name: Beschattung Tuning
+          icon: mdi:blinds-horizontal-closed
+          tap_action:
+            action: navigate
+            navigation_path: rollladen-beschattung-parameter

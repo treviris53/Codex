@@ -1,5 +1,7 @@
-# Version: 2.0.1
+# Version: 2.1.0
 # Change note (2026-03-19): Centralize rolladen target-position logic in one place and let scripts/debug derive from it.
+# Migration note (2026-04-12): Shading target positions for Ost/West are now
+# configurable via input_number.rollladen_beschattung_pos_ost/west.
 # Ownership: Diese Datei ist die autoritative Zielpositions- und
 # Zeitfenster-Ebene. Core-Automationen triggern nur Apply-Skripte; die Skripte
 # lesen ausschliesslich diese Sensoren und treffen selbst keine Fahrentscheidung.
@@ -68,6 +70,8 @@ template:
           - binary_sensor.rollladen_day_window
           - input_boolean.beschattung_ost
           - input_boolean.beschattung_west
+          - input_number.rollladen_beschattung_pos_ost
+          - input_number.rollladen_beschattung_pos_west
           - binary_sensor.kuche_balkon_turkontakt
           - switch.schalt_mess_steckdose_steckdose
           - input_datetime.rollladen_latest_close
@@ -88,6 +92,7 @@ template:
         state: >-
           {% set day = is_state('binary_sensor.rollladen_day_window','on') %}
           {% set shade = is_state('input_boolean.beschattung_ost','on') %}
+          {% set shade_pos = states('input_number.rollladen_beschattung_pos_ost') | int(33) %}
           {% set door_state = states('binary_sensor.kuche_balkon_turkontakt') %}
           {% set door_failsafe = door_state in ['on','unknown','unavailable'] %}
           {% set plug_on = is_state('switch.schalt_mess_steckdose_steckdose','on') %}
@@ -110,7 +115,7 @@ template:
           {% elif not day %}
             0
           {% elif shade %}
-            33
+            {{ shade_pos }}
           {% else %}
             100
           {% endif %}
@@ -146,6 +151,7 @@ template:
             {% endif %}
           day_window: "{{ is_state('binary_sensor.rollladen_day_window','on') }}"
           shade: "{{ is_state('input_boolean.beschattung_ost','on') }}"
+          shade_position: "{{ states('input_number.rollladen_beschattung_pos_ost') | int(33) }}"
           door_state: "{{ states('binary_sensor.kuche_balkon_turkontakt') }}"
           plug_on: "{{ is_state('switch.schalt_mess_steckdose_steckdose','on') }}"
           latest_close: >-
@@ -165,10 +171,11 @@ template:
         state: >-
           {% set day = is_state('binary_sensor.rollladen_day_window','on') %}
           {% set shade = is_state('input_boolean.beschattung_west','on') %}
+          {% set shade_pos = states('input_number.rollladen_beschattung_pos_west') | int(33) %}
           {% if not day %}
             0
           {% elif shade %}
-            33
+            {{ shade_pos }}
           {% else %}
             100
           {% endif %}
@@ -185,6 +192,7 @@ template:
             {% endif %}
           day_window: "{{ is_state('binary_sensor.rollladen_day_window','on') }}"
           shade: "{{ is_state('input_boolean.beschattung_west','on') }}"
+          shade_position: "{{ states('input_number.rollladen_beschattung_pos_west') | int(33) }}"
 
       # NORD ist bewusst asymmetrisch zum Ost/West-Pfad und folgt aktuell nur
       # dem Day-Window; kein Beschattungs- oder manueller Override-Sonderpfad.
