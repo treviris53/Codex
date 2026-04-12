@@ -151,6 +151,73 @@
                 ]]]
     - cards:
         - type: heading
+          heading: Beschattung Ursache Ost/West
+        - type: grid
+          columns: 2
+          square: false
+          cards:
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: binary_sensor.beschattung_ost_aktiv
+              name: Ost Beschattung Aktiv
+              icon: mdi:roller-shade
+            - type: custom:button-card
+              template: detail_text_card
+              entity: sensor.beschattung_debug_ost
+              name: Ost Warum
+              icon: mdi:text-box-search-outline
+              label: >
+                [[[
+                  return entity?.attributes?.reason ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: detail_text_card
+              entity: binary_sensor.beschattung_ost_aktiv
+              name: Ost Blocker
+              icon: mdi:alert-circle-outline
+              label: >
+                [[[
+                  return entity?.attributes?.blocker ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: hub_metric_card
+              entity: binary_sensor.beschattung_west_aktiv
+              name: West Beschattung Aktiv
+              icon: mdi:roller-shade
+            - type: custom:button-card
+              template: detail_text_card
+              entity: sensor.beschattung_debug_west
+              name: West Warum
+              icon: mdi:text-box-search-outline
+              label: >
+                [[[
+                  return entity?.attributes?.reason ?? '—';
+                ]]]
+            - type: custom:button-card
+              template: detail_text_card
+              entity: binary_sensor.beschattung_west_aktiv
+              name: West Blocker
+              icon: mdi:alert-circle-outline
+              label: >
+                [[[
+                  return entity?.attributes?.blocker ?? '—';
+                ]]]
+            - type: entities
+              title: Ost Diffs
+              entities:
+                - entity: sensor.beschattung_diff_elevation
+                - entity: sensor.beschattung_diff_sommer_temp
+                - entity: sensor.beschattung_diff_lux_ost
+                - entity: sensor.beschattung_diff_temp_ost
+            - type: entities
+              title: West Diffs
+              entities:
+                - entity: sensor.beschattung_diff_elevation
+                - entity: sensor.beschattung_diff_sommer_temp
+                - entity: sensor.beschattung_diff_lux_west
+                - entity: sensor.beschattung_diff_temp_west
+    - cards:
+        - type: heading
           heading: Historie
         - type: grid
           grid_options:
