@@ -100,3 +100,9 @@
               entity: timer.os_timer_ups
               name: Shutdown
               icon: mdi:timer-alert-outline
+            - type: entities
+              title: Shutdown-Konfiguration
+              show_header_toggle: false
+              entities:
+                - entity: input_number.os_shutdown_delay_minutes
+                  name: Verzoegerung bis Shutdown

@@ -1,12 +1,23 @@
-# Version 1.0.1
+# Version 1.1.0
 ###############################################################################
 # Helpers
 ###############################################################################
 input_boolean:
   os_shutdown_pending:
     name: "Shutdown anstehend"
-    initial: off
+    initial: false
     icon: mdi:power
+
+input_number:
+  os_shutdown_delay_minutes:
+    name: "USV Shutdown-Verzoegerung (Minuten)"
+    icon: mdi:timer-cog
+    min: 5
+    max: 180
+    step: 1
+    mode: box
+    unit_of_measurement: "min"
+    initial: 30
 
 timer:
   os_timer_ups:
@@ -75,13 +86,19 @@ automation:
                 target:
                   entity_id: timer.os_timer_ups
                 data:
-                  duration: "00:30:00"
+                  duration: >-
+                    {{ '%02d:%02d:00' | format(
+                      (states('input_number.os_shutdown_delay_minutes') | int(30)) // 60,
+                      (states('input_number.os_shutdown_delay_minutes') | int(30)) % 60
+                    ) }}
               - action: notify.email_smtp
                 data:
                   title: "⚠️ Stromausfall erkannt"
                   message: >-
                     Die USV meldet Batteriebetrieb (Status: OB).
-                    Home Assistant fährt in 30 Minuten herunter,
+                    Home Assistant fährt in
+                    {{ states('input_number.os_shutdown_delay_minutes') | int(30) }}
+                    Minuten herunter,
                     falls der Strom nicht zurückkehrt.
           - conditions:
               - condition: trigger
