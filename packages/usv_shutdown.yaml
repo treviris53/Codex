@@ -17,7 +17,6 @@ input_number:
     step: 1
     mode: box
     unit_of_measurement: "min"
-    initial: 30
 
 timer:
   os_timer_ups:
