@@ -1,89 +1,65 @@
-# ChatGPT-Projekt: Netzwerk-Uebersicht (aktueller Ist-Stand + naechste Schritte)
+# ChatGPT-Projekt: Netzwerk-Uebersicht (kompakter, uebertragbarer Stand)
 
-Stand dieser Zusammenfassung: 2026-04-10
-Quellbasis: `_netzwerk/netzwerk_dokumentation.md`, `netzwerkdiagramm_vollstaendig.drawio`, `netzwerkdiagramm_physisch.drawio`, `netzwerkdiagramm_switchplan_unifi.drawio`
+Stand dieser Zusammenfassung: 2026-04-14
+Quellbasis: `_netzwerk/netzwerk_dokumentation.md`
 
 ## 1. Kontext
 
-UniFi-Netz mit produktivem PPPoE-WAN auf UCGF, produktivem UniFi-Switch-Aufbau und konsolidierter DNS-Architektur.
-Netze:
-- LAN: `192.168.178.0/24`
-- WireGuard VPN: `192.168.250.0/24`
+UniFi-basiertes Heimnetz mit UCGF als zentralem Gateway.
+Segmentierung in Zonen:
 
-QNAP ist Infrastruktur-Host, aber nicht mehr DNS-Master. AdGuard laeuft zentral auf einer Ubuntu-VM (`.11`) und redundant auf Home Assistant (`.12`, synchronisiert).
+- Intern (`192.168.178.0/24`) fuer Clients, Home Assistant und Infrastruktur
+- IoT (`10.10.20.0/24`) fuer Smart-Home-Geraete
+- DNS ueber AdGuard `.11` und `.12`
+- Home Assistant (`.12`) als zentrale Steuerinstanz
+- Zigbee2MQTT mit SLZB-06P10 (`192.168.178.62`, PoE, aktuell im Intern-Netz)
 
-## 2. Ist-Zustand (relevant)
+## 2. Ziel
 
-### 2.1 WAN, Routing und Switching
+Saubere Segmentierung nach Trust-Level:
 
-- WAN: `DrayTek Vigor 167 (Bridge) -> UCGF WAN (PPPoE, VLAN 7)`
-- FRITZ!Box ist nur noch Telefonie-Client an `UCGF Port 1`
-- UniFi-Switches sind produktiv (Abstellraum, Gastzimmer, Wohnzimmer)
-- SX1008 wurde durch SX105 ersetzt; am SX105 haengen nur QNAP und Laptop
+- IoT isolieren (kein generischer Zugriff auf Intern)
+- Intern -> IoT vollstaendig moeglich (Steuerung, Debug)
+- HA als zentraler Broker fuer IoT
+- Minimalprinzip fuer IoT -> Intern
+- Stabilitaet vor maximaler Haertung
 
-### 2.2 DNS-Architektur
+## 3. Bisher entschieden
 
-- AdGuard Primary: `192.168.178.11` (Ubuntu VM auf QNAP)
-- AdGuard Secondary: `192.168.178.12` (Home Assistant, synchronisiert)
-- QNAP-AdGuard auf `.10` ist gestoppt
-- UniFi DNS ist fest gesetzt (kein Auto): LAN, WAN, VPN -> `.11`
-- QNAP, HA und Netzwerk zeigen konsistent auf `.11`
-- DNS-Rewrites fuer `*.home.leimnitz.de` liegen in AdGuard
-
-### 2.3 DNS/VPN-Konfigurationsstatus
-
-- AdGuard bindet auf `0.0.0.0:53`
-- `private_networks` enthaelt `192.168.250.0/24`
-- VPN-Clients erreichen DNS direkt und werden korrekt erkannt
-
-## 3. Zielbild
-
-- Stabiler DNS-Zugriff ueber Domainnamen im LAN und VPN
-- Zentrale DNS-Instanz bleibt AdGuard auf `.11`
-- `.12` bleibt synchronisierte Redundanzinstanz
-- Keine Rueckkehr zu QNAP als DNS-Host
-- Architektur bleibt providerunabhaengig (spaeter FTTH: `ONT -> UCGF`)
+- IoT ist produktiv in eine eigene Zone verschoben.
+- Firewall-Logik:
+  - Intern -> IoT erlaubt (stateful)
+  - IoT -> DNS erlaubt (`.11`, `.12`)
+  - IoT -> HA erlaubt (`.12`)
+  - IoT -> Rest Intern blockiert
+- Rueckverkehr auf erlaubten Flows ist aktiv (entscheidender Stabilitaetsfix).
+- Zigbee2MQTT-Thema war Adapter-/Session-bedingt und kein Netzwerkproblem.
+- SLZB verbleibt aktuell im Intern-Netz, um Stabilitaet zu priorisieren.
 
 ## 4. Offene Punkte
 
-- Optional: DNS-Monitoring/Health-Check fuer intelligenteres Failover
-- Optional: Sync-Intervall `.11 -> .12` weiter verkuerzen
-- Langfristig: `.12` nur Fallback oder vollwertiger HA-Knoten
-- Separat weiterhin offen: kontrollierte IPv6-Aktivierung (DHCPv6-PD/RA/AAAA)
+- HA-Regel noch zu breit (`ANY` statt gezielter Ports)
+- keine finale Einschraenkung fuer IoT -> Internet
+- DNS-Enforcement fuer IoT noch nicht final
+- SLZB langfristig ggf. in IoT verschieben (Architekturentscheidung)
+- kein aktives Monitoring/Logging fuer gezielte Drops
 
 ## 5. Feste Vorgaben
 
-- AdGuard `.11` bleibt zentrale Instanz
-- `.12` bleibt synchronisierte Backup-Instanz
-- UniFi WireGuard bleibt VPN-Loesung
-- DNS-Rewrites bleiben in AdGuard
-- Keine Rueckkehr zu QNAP als DNS-Host
-- Keine unnoetige zusaetzliche Komplexitaet (kein externer Resolver noetig)
+- UCGF bleibt zentrale Policy-Instanz.
+- AdGuard `.11` bleibt Primary DNS.
+- HA `.12` muss stabil erreichbar bleiben.
+- keine Rueckkehr zu unsegmentiertem Netz.
+- keine unnoetige Komplexitaet / keine parallelen Umbauten.
+- Stabilitaet hat Vorrang vor Haertung.
 
 ## 6. Naechster sinnvoller Schritt
 
-- DNS-Failover verbessern (Health-Check statt statischem Secondary)
-- Monitoring/Alerting einfuehren (z. B. DNS-Check auf `.11`)
-- Regelmaessige Wartung etablieren:
-  - Ubuntu- und AdGuard-Updates
-  - Backup von `AdGuardHome.yaml`
+Aktuell: 3 Tage Stabilitaetsbeobachtung.
 
-## 7. Prompt-fertiger Projektblock
+Danach (falls stabil):
 
-```text
-Heimnetz-Kontext (Stand 2026-04-10):
-- LAN 192.168.178.0/24, WireGuard VPN 192.168.250.0/24
-- WAN: PPPoE auf UCGF ueber DrayTek Vigor 167 (Bridge), VLAN 7
-- FRITZ!Box nur Telefonie-Client an UCGF Port 1
-- UniFi-Switch-Aufbau produktiv
-- DNS-Architektur:
-  - Primary: AdGuard auf Ubuntu-VM 192.168.178.11
-  - Secondary: AdGuard auf Home Assistant 192.168.178.12 (synchronisiert)
-  - QNAP AdGuard 192.168.178.10 gestoppt
-  - UniFi DNS fuer LAN/WAN/VPN fest auf .11
-- DNS-Rewrites fuer *.home.leimnitz.de in AdGuard
-- AdGuard: 0.0.0.0:53, private_networks inkl. 192.168.250.0/24
-- VPN-Clients nutzen DNS direkt und werden korrekt erkannt
-
-Bitte alle Vorschlaege ohne Rueckbau der DNS-Konsolidierung machen. Fokus jetzt: intelligentes DNS-Failover oder Monitoring/Alerting.
-```
+1. HA-Kommunikation portbasiert einschraenken.
+2. Optional DNS fuer IoT auf AdGuard erzwingen.
+3. Optional IoT -> Internet reduzieren.
+4. Logging fuer geblockte Verbindungen aktivieren (Feintuning).

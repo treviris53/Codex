@@ -1,6 +1,6 @@
-# Netzwerkdokumentation - Ist-Zustand nach PPPoE-Cutover, UniFi-Switch-Ausbau und DNS-Konsolidierung
+# Netzwerkdokumentation - Ist-Zustand nach PPPoE-Cutover, UniFi-Switch-Ausbau, DNS-Konsolidierung und IoT-Segmentierung
 
-Stand: 2026-04-10
+Stand: 2026-04-14
 
 ## 1. Kontext
 
@@ -10,6 +10,8 @@ Stand: 2026-04-10
 - FRITZ!Box 7590 AX ist nicht mehr WAN-Upstream, sondern als Client an `UCGF Port 1` fuer Telefonie eingebunden.
 - UniFi WireGuard VPN ist aktiv im Netz `192.168.250.0/24`.
 - DNS wurde von QNAP-Containerbetrieb auf dedizierte VM konsolidiert.
+- Home Assistant auf `.12` bleibt zentrale Steuerinstanz fuer Smart-Home-Automation.
+- Zigbee2MQTT nutzt den SLZB-06P10 unter `192.168.178.62` (PoE, aktuell Trusted-Netz).
 
 ## 2. Logische Topologie
 
@@ -51,6 +53,7 @@ UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
 | QNAP NAS | `192.168.178.10` | Infrastruktur-Host (VM/Docker/Reverse Proxy), kein aktiver DNS-Master |
 | Ubuntu VM (QNAP) | `192.168.178.11` | AdGuard Primary (zentrale DNS-Instanz) |
 | Home Assistant | `192.168.178.12` | Automation + AdGuard Secondary (synchronisierte Backup-Instanz) |
+| SLZB-06P10 | `192.168.178.62` | Zigbee-Adapter fuer Zigbee2MQTT (PoE, aktuell nicht in IoT verschoben) |
 | UniFi APs | bekannte Infrastrukturadressen im Trusted-Netz | WLAN-Infrastruktur |
 
 Hinweise:
@@ -123,10 +126,19 @@ Hinweise:
 
 ### Aktive Kernregeln
 
-- `Allow IoT to QNAP DNS` (Legacy-Name; DNS-Ziel im Betrieb auf neue AdGuard-Primary umgestellt)
-- `Allow Trusted to IoT`
-- `Allow HA to Roborock UDP 58866`
-- `Allow HA to Roborock TCP 58867`
+- `Allow Trusted to IoT` ist aktiv (stateful; Rueckverkehr wird automatisch zugelassen).
+- `Allow IoT to DNS` ist aktiv fuer AdGuard auf `.11` und `.12`.
+- `Allow IoT to HA` ist aktiv (aktuell noch breit als `ANY` umgesetzt; Port-Haertung offen).
+- `Block IoT to Trusted (Rest)` ist aktiv (Minimalprinzip fuer IoT -> Intern).
+- `Allow HA to Roborock UDP 58866` ist aktiv.
+- `Allow HA to Roborock TCP 58867` ist aktiv.
+
+### Segmentierungsstatus und Betriebsentscheidung
+
+- Die IoT-Zone ist produktiv von Intern getrennt; keine Rueckkehr in ein unsegmentiertes Netz.
+- Der entscheidende Stabilitaetsfix war die aktivierte Option fuer automatischen Rueckverkehr auf erlaubten Flows.
+- Das zuletzt beobachtete Zigbee2MQTT-Problem war ein Adapter-/Session-Thema und kein VLAN-/Firewall-Problem.
+- Der SLZB-Adapter bleibt vorerst bewusst im Trusted-Netz, um Stabilitaet waehrend des laufenden Betriebs zu priorisieren.
 
 ### WAN-, DNS- und DDNS-Modell
 
@@ -201,20 +213,25 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 ### Aktuelles Zielbild nach DNS-Konsolidierung
 
 - UCGF bleibt zentrales internes Gateway.
+- UCGF bleibt zentrale Policy-Instanz fuer Segmentierung und Firewall.
 - FRITZ!Box bleibt nur noch Telefonie-Komponente im LAN.
 - DNS-Primary ist AdGuard auf VM `.11`.
 - DNS-Secondary bleibt auf `.12` als synchronisierte Backup-Instanz.
+- Home Assistant `.12` bleibt stabil erreichbar und zentrale Broker-/Steuerinstanz fuer IoT.
 - `Smallnet` bleibt die eine Trusted-SSID.
 - `smallnet-iot` bleibt die eine IoT-SSID.
 - `Guest` bleibt das Gastnetz.
 - `smallnet-5g` soll mittelfristig entfallen.
+- Stabilitaet hat Vorrang vor maximaler Haertung und vor parallelen Umbauten.
 
 ### Naechster Ausbauschritt
 
-- kontrollierte IPv6-Aktivierung als sauberes Dual-Stack-Design
-- DNS-Failover verbessern (Health-Check statt rein statischer Secondary)
-- Monitoring fuer DNS-Primary und Sync-Zustand etablieren
-- stabile VLAN-Fuehrung fuer kabelgebundene Segmente verifizieren und absichern
+- zuerst 3 Tage Stabilitaetsbeobachtung ohne weitere strukturelle Eingriffe
+- danach HA-Kommunikation von IoT nach `.12` portbasiert einschraenken (statt `ANY`)
+- optional DNS-Enforcement fuer IoT (nur AdGuard `.11` und `.12` erlauben)
+- optional IoT -> Internet gezielt reduzieren
+- Logging fuer geblockte Verbindungen aktivieren (Feintuning/Diagnose)
+- kontrollierte IPv6-Aktivierung als separater, spaeterer Schritt
 
 ### Zielbild fuer FTTH
 
@@ -222,22 +239,26 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - DrayTek Vigor 167 entfaellt in diesem Zielbild
 - FRITZ!Box bleibt optional nur fuer Telefonie als interner Client
 
-## 12. Migrationsnotiz (2026-04-10)
+## 12. Migrationsnotiz (2026-04-14)
 
 - WAN-Cutover auf PPPoE ueber DrayTek-Bridge bleibt stabil.
 - Switch-Ausbau auf UniFi-Hardware ist produktiv.
 - DNS wurde auf dedizierte VM migriert: Primary `.11`, Secondary `.12`.
 - QNAP-AdGuard `.10` wurde deaktiviert.
 - UniFi DNS fuer LAN/WAN/VPN zeigt konsistent auf `.11`.
+- IoT-Zone ist produktiv getrennt; Intern -> IoT ist erlaubt, IoT -> Intern ist auf Ausnahmen reduziert.
+- Firewall-Rueckverkehr auf erlaubten Flows ist aktiv und war entscheidend fuer den stabilen Betrieb.
+- Zigbee2MQTT-Ausfallursache war Adapter-/Session-bezogen, nicht netzwerkseitig.
 
 ## 13. Offene Punkte
 
+- IoT -> HA ist aktuell zu breit gefasst (`ANY` statt zielgerichteter Ports).
+- DNS-Enforcement fuer IoT ist noch nicht final (potenziell noch alternative Resolver erreichbar).
+- IoT -> Internet ist noch nicht auf ein minimales Zielset reduziert.
+- Logging/Monitoring fuer gezielte Firewall-Drops ist noch nicht aktiv.
+- Architekturentscheidung offen: SLZB-06P10 langfristig ins IoT-Netz verschieben oder bewusst in Trusted belassen.
 - IPv6 derzeit nicht funktionsfaehig (noch kein Prefix auf WAN).
-- UniFi IPv6-Konfiguration (DHCPv6-PD + LAN-RA) steht aus.
-- Cloudflare AAAA-DynDNS derzeit noch nicht sinnvoll nutzbar.
-- Optional: DNS-Monitoring/Health-Check fuer intelligentes Failover.
-- Optional: Sync-Intervall `.11 -> .12` weiter verkuerzen.
-- Langfristig: Entscheidung, ob `.12` reiner Fallback bleibt oder vollwertiger HA-Knoten wird.
+- UniFi IPv6-Konfiguration (DHCPv6-PD + LAN-RA) steht weiterhin aus.
 
 ## 14. Validierungscheckliste
 
@@ -246,8 +267,11 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - `smallnet-iot` haengt im IoT-Netz `10.10.20.0/24`.
 - `Guest` haengt im Gastnetz `10.10.30.0/24`.
 - IoT-Geraete erhalten `10.10.20.x` und sind in Home Assistant erreichbar.
+- Intern -> IoT funktioniert inkl. stateful Rueckverkehr stabil.
+- IoT -> Intern ist nur fuer DNS (`.11`, `.12`) und HA (`.12`) freigegeben.
 - Alexa steuert die ueber Home Assistant freigegebenen Geraete weiterhin.
 - Roborock arbeitet lokal in Home Assistant und faellt nicht auf die Cloud-API zurueck.
+- Zigbee2MQTT mit SLZB-06P10 (`192.168.178.62`) arbeitet stabil ueber den aktuellen Trusted-Pfad.
 - DNS fuer LAN/WAN/WireGuard zeigt konsistent auf `192.168.178.11`.
 - DNS-Rewrites `*.home.leimnitz.de` funktionieren im LAN und im VPN.
 - WireGuard-Clients aus `192.168.250.0/24` werden in AdGuard korrekt erkannt.
