@@ -1,6 +1,6 @@
 # Version: 1.1.0
 # Migration note (2026-04-05): West temperature source moved from the retired
-# FRITZ repeater sensor to sensor.temperatur_sensor_temperatur_dht11. Keep the
+# FRITZ repeater sensor to sensor.temperatur_sensor_bme280_temperatur_bme280. Keep the
 # internal freigabe reference aligned with the active runtime entity ID.
 # Migration note (2026-04-12): Added lux/temperature hysteresis around
 # threshold checks to reduce oscillation near cutoff values.
@@ -55,7 +55,7 @@ template:
         unique_id: beschattung_live_temp_west
         unit_of_measurement: "°C"
         icon: mdi:thermometer
-        state: "{{ states('sensor.temperatur_sensor_temperatur_dht11') | float(0) }}"
+        state: "{{ states('sensor.temperatur_sensor_bme280_temperatur_bme280') | float(0) }}"
 
       # --- Abstand zum Schwellwert (Diff = Ist - Soll) ---
       - name: "Beschattung Diff Elevation"
@@ -108,7 +108,7 @@ template:
         unit_of_measurement: "°C"
         icon: mdi:thermometer
         state: >
-          {% set t = states('sensor.temperatur_sensor_temperatur_dht11') | float(0) %}
+          {% set t = states('sensor.temperatur_sensor_bme280_temperatur_bme280') | float(0) %}
           {% set thr = states('input_number.beschattung_temp_west_min') | float(0) %}
           {{ (t - thr) | round(1) }}
 
@@ -304,7 +304,7 @@ template:
         icon: mdi:thermometer
         device_class: heat
         state: >
-          {% set t = states('sensor.temperatur_sensor_temperatur_dht11') | float(-999) %}
+          {% set t = states('sensor.temperatur_sensor_bme280_temperatur_bme280') | float(-999) %}
           {% set thr = states('input_number.beschattung_temp_west_min') | float(22.5) %}
           {% set hys = states('input_number.beschattung_temp_west_hysterese') | float(0) %}
           {% set was_on = is_state('binary_sensor.beschattung_temp_west_ok', 'on') %}
@@ -312,7 +312,7 @@ template:
           {% set off_threshold = thr - hys %}
           {{ t >= (off_threshold if was_on else on_threshold) }}
         attributes:
-          value: "{{ states('sensor.temperatur_sensor_temperatur_dht11') | float(0) }}"
+          value: "{{ states('sensor.temperatur_sensor_bme280_temperatur_bme280') | float(0) }}"
           threshold: "{{ states('input_number.beschattung_temp_west_min') | float(0) }}"
           hysteresis: "{{ states('input_number.beschattung_temp_west_hysterese') | float(0) }}"
           on_threshold: >
