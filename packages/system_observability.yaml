@@ -1,5 +1,5 @@
-# Version: 1.0.2
-# Change note (2026-01-20): Patch - prevent template loop for unknown/unavailable entity counters by using trigger-based template sensors.
+# Version: 1.1.0
+# Change note (2026-05-08): Feature - add AdGuard primary DNS reachability checks via command_line binary sensors.
 
 input_boolean:
   system_debug:
@@ -12,6 +12,27 @@ input_datetime:
     has_date: true
     has_time: true
     icon: mdi:restart
+
+command_line:
+  - binary_sensor:
+      name: "AdGuard Primary DNS IPv4 OK"
+      unique_id: adguard_primary_dns_ipv4_ok
+      command: >-
+        timeout 3 nslookup google.com 192.168.178.11 >/dev/null 2>&1 && echo OK || echo FAIL
+      payload_on: "OK"
+      payload_off: "FAIL"
+      device_class: connectivity
+      scan_interval: 60
+
+  - binary_sensor:
+      name: "AdGuard Primary DNS IPv6 OK"
+      unique_id: adguard_primary_dns_ipv6_ok
+      command: >-
+        timeout 3 nslookup google.com fd8b:178:178::11 >/dev/null 2>&1 && echo OK || echo FAIL
+      payload_on: "OK"
+      payload_off: "FAIL"
+      device_class: connectivity
+      scan_interval: 60
 
 template:
   # Uptime: trigger-based (updates immediately at start and then every minute)
