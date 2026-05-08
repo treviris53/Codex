@@ -1,33 +1,40 @@
-# Netzwerkdokumentation - Ist-Zustand nach PPPoE-Cutover, UniFi-Switch-Ausbau, DNS-Konsolidierung und IoT-Segmentierung
+# Netzwerkdokumentation - Ist-Zustand mit UCGF, VLAN-Segmentierung und stabilem internem IPv6-DNS
 
-Stand: 2026-04-14
+Stand: 2026-05-08
 
 ## 1. Kontext
 
-- Produktiv- und Vertrauensnetz bleibt `192.168.178.0/24`.
-- UniFi Cloud Gateway Fiber (UCGF) uebernimmt Routing, DHCP, WLAN-Zuordnung, zonenbasierte Firewall und den aktiven WAN-PPPoE-Client.
-- DrayTek Vigor 167 arbeitet als Modem/Bridge vor der UCGF (kein eigenes VLAN-Tagging auf dem Modem).
-- FRITZ!Box 7590 AX ist nicht mehr WAN-Upstream, sondern als Client an `UCGF Port 1` fuer Telefonie eingebunden.
-- UniFi WireGuard VPN ist aktiv im Netz `192.168.250.0/24`.
-- DNS wurde von QNAP-Containerbetrieb auf dedizierte VM konsolidiert.
-- Home Assistant auf `.12` bleibt zentrale Steuerinstanz fuer Smart-Home-Automation.
-- Zigbee2MQTT nutzt den SLZB-06P10 unter `192.168.178.62` (PoE, aktuell Trusted-Netz).
+- UniFi Cloud Gateway Fiber (UCGF) ist produktiver Router, Gateway, DHCP-, WLAN- und Firewall-Knoten.
+- WAN laeuft ueber Telekom VDSL mit `PPPoE` auf der UCGF; vorgelagert arbeitet ein `DrayTek Vigor 167` als Bridge/Modem.
+- VLAN-Tagging fuer den WAN-Zugang liegt auf der UCGF bei `VLAN 7`.
+- FRITZ!Box ist nicht mehr Router oder WAN-Upstream, sondern nur noch Telefonie- und Client-System hinter UniFi im Trusted-LAN.
+- Aktive interne Netze:
+  - Trusted / Intern: `192.168.178.0/24`, `VLAN 1`, Gateway `192.168.178.1`
+  - IoT: `10.10.20.0/24`, `VLAN 20`, Gateway `10.10.20.1`
+  - Guest: `10.10.30.0/24`, `VLAN 30`, Gateway `10.10.30.1`
+  - WireGuard VPN: `192.168.250.0/24`
+- DNS-Primary ist AdGuard auf der Ubuntu-VM auf QNAP unter `192.168.178.11`.
+- DNS-Secondary ist AdGuard auf Home Assistant unter `192.168.178.12`.
+- Interne Clients sollen DNS ueber AdGuard erhalten, nicht ueber UCGF-interne Resolver oder externe DNS-Server.
+- Telekom IPv6 Prefix Delegation funktioniert; globale `2003:f3:...`-Praefixe koennen sich nach Reboot oder WAN-Neuaufbau aendern.
+- Fuer das Trusted-LAN ist deshalb zusaetzlich eine stabile ULA definiert: `fd8b:178:178::/64`.
+- Zigbee2MQTT nutzt den SLZB-06P10 unter `192.168.178.62` (PoE, aktuell bewusst im Trusted-Netz).
 
 ## 2. Logische Topologie
 
 ```text
-Internet / DSL
+Internet / Telekom VDSL
 -> DrayTek Vigor 167 (Bridge / Modem)
--> UCGF WAN (PPPoE-Client, VLAN 7 auf UniFi-WAN)
--> UCGF LAN / Gateway 192.168.178.1
--> UniFi-Managed-Switching (produktiver Stand) / AP-Uplinks
+-> UCGF WAN (PPPoE-Client, VLAN 7)
+-> UCGF Trusted Gateway 192.168.178.1 + fd8b:178:178::1/64
+-> UniFi-Managed-Switching / AP-Uplinks
 -> Virtuelle Netze und SSIDs
-   - Trusted / Default   192.168.178.0/24
+   - Trusted / Default   192.168.178.0/24   + ULA fd8b:178:178::/64
    - IoT / VLAN 20       10.10.20.0/24
    - Guest / VLAN 30     10.10.30.0/24
 
 Seitenspur:
-UCGF Port 1 -> FRITZ!Box 7590 AX (Client-Modus fuer Telefonie-Dienste)
+UCGF Port 1 -> FRITZ!Box 7590 AX (Telefonie / Client im Trusted-LAN)
 
 VPN:
 UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
@@ -35,31 +42,32 @@ UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
 
 ## 3. Netze und Adressierung
 
-| Netz | Subnetz | Gateway | Zweck |
-| --- | --- | --- | --- |
-| Trusted / Default | `192.168.178.0/24` | `192.168.178.1` | Hauptnetz fuer Benutzergeraete, Drucker, Scanner, Medien, Infrastruktur |
-| IoT | `10.10.20.0/24` | `10.10.20.1` | Echo, Echo Show, WLED, ESPHome, Roborock, L900 und weitere Smart-Home-Geraete |
-| Guest | `10.10.30.0/24` | `10.10.30.1` | reines Gastnetz |
-| WireGuard VPN | `192.168.250.0/24` | UniFi WireGuard | VPN-Clients mit Zugriff auf interne Dienste |
-| WAN (aktiv) | PPPoE | UCGF WAN | Internetzugang ueber DrayTek-Bridge, VLAN `7` auf UniFi-WAN |
+| Netz | IPv4 | IPv6 / ULA | Gateway | Zweck |
+| --- | --- | --- | --- | --- |
+| Trusted / Default | `192.168.178.0/24` | `fd8b:178:178::/64` | `192.168.178.1`, `fd8b:178:178::1` | Hauptnetz fuer Benutzergeraete, Drucker, Scanner, Medien und Infrastruktur |
+| IoT | `10.10.20.0/24` | Provider-Prefix via DHCPv6-PD/RA moeglich, aber keine festen DNS-Ziele aus globalen Telekom-Praefixen | `10.10.20.1` | Echo, Echo Show, WLED, ESPHome, Roborock, L900 und weitere Smart-Home-Geraete |
+| Guest | `10.10.30.0/24` | Provider-Prefix via DHCPv6-PD/RA moeglich | `10.10.30.1` | reines Gastnetz |
+| WireGuard VPN | `192.168.250.0/24` | derzeit keine separate stabile ULA dokumentiert | UniFi WireGuard | VPN-Clients mit Zugriff auf interne Dienste |
+| WAN (aktiv) | PPPoE | globale Telekom-IPv4/IPv6 dynamisch | UCGF WAN | Internetzugang ueber DrayTek-Bridge, VLAN `7` auf UniFi-WAN |
 
 ## 4. Infrastruktur und feste Dienste
 
-| Komponente | IP-Adresse | Rolle |
-| --- | --- | --- |
-| UCGF | `192.168.178.1` | Router / DHCP / VLAN-Gateway / Firewall / PPPoE-WAN |
-| DrayTek Vigor 167 | n/a (Bridge) | DSL-Modem/Bridge vor UCGF |
-| FRITZ!Box 7590 AX | DHCP-Client im Trusted-LAN | Telefonie-Server, nicht mehr WAN-Upstream |
-| QNAP NAS | `192.168.178.10` | Infrastruktur-Host (VM/Docker/Reverse Proxy), kein aktiver DNS-Master |
-| Ubuntu VM (QNAP) | `192.168.178.11` | AdGuard Primary (zentrale DNS-Instanz) |
-| Home Assistant | `192.168.178.12` | Automation + AdGuard Secondary (synchronisierte Backup-Instanz) |
-| SLZB-06P10 | `192.168.178.62` | Zigbee-Adapter fuer Zigbee2MQTT (PoE, aktuell nicht in IoT verschoben) |
-| UniFi APs | bekannte Infrastrukturadressen im Trusted-Netz | WLAN-Infrastruktur |
+| Komponente | IPv4 | IPv6 / ULA | Rolle |
+| --- | --- | --- | --- |
+| UCGF | `192.168.178.1` | `fd8b:178:178::1/64` auf `br0` | Router / DHCP / VLAN-Gateway / Firewall / PPPoE-WAN |
+| DrayTek Vigor 167 | n/a (Bridge) | n/a | DSL-Modem/Bridge vor UCGF |
+| FRITZ!Box 7590 AX | DHCP-Client im Trusted-LAN | keine feste interne Dokumentationsadresse gepflegt | Telefonie-System, nicht mehr WAN-Upstream |
+| QNAP NAS | `192.168.178.10` | keine produktive DNS-Rolle | Infrastruktur-Host fuer VM / Docker / Reverse Proxy |
+| Ubuntu VM (QNAP) | `192.168.178.11` | `fd8b:178:178::11/64` | AdGuard Primary (zentrale DNS-Instanz) |
+| Home Assistant | `192.168.178.12` | `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64` | Automation + AdGuard Secondary (synchronisierte Backup-Instanz) |
+| SLZB-06P10 | `192.168.178.62` | n/a | Zigbee-Adapter fuer Zigbee2MQTT (PoE, aktuell nicht in IoT verschoben) |
+| UniFi APs | bekannte Infrastrukturadressen im Trusted-Netz | Provider-Prefix / Management je nach Interface | WLAN-Infrastruktur |
 
 Hinweise:
 
-- QNAP-AdGuard auf `.10` ist gestoppt.
+- QNAP-AdGuard auf `.10` ist gestoppt und bleibt ausser Betrieb.
 - DNS-Rewrites fuer `*.home.leimnitz.de` werden in AdGuard gepflegt.
+- Home Assistant nutzt bewusst nicht `fd8b:178:178::12`; diese Adresse ist dort nicht vorhanden.
 
 ## 5. SSID- und Rollenmodell
 
@@ -127,8 +135,9 @@ Hinweise:
 ### Aktive Kernregeln
 
 - `Allow Trusted to IoT` ist aktiv (stateful; Rueckverkehr wird automatisch zugelassen).
-- `Allow IoT to DNS` ist aktiv fuer AdGuard auf `.11` und `.12`.
-- `Allow IoT to HA` ist aktiv (aktuell noch breit als `ANY` umgesetzt; Port-Haertung offen).
+- `Allow IoT to DNS` ist aktiv fuer das IPv4-Objekt `ADGUARD_DNS` mit `192.168.178.11` und `192.168.178.12` auf Port `53` TCP/UDP.
+- `Allow IoT to DNS` ist separat fuer das IPv6-Objekt `ADGUARD_DNS_V6` aufgebaut; produktiver Primary ist `fd8b:178:178::11`, die HA-ULA wird erst nach erfolgreichem DNS-Test dauerhaft aufgenommen.
+- `Allow IoT to Home Assistant` ist aktiv (aktuell noch breit als `ANY` auf Ziel `192.168.178.12` umgesetzt; Port-Haertung offen).
 - `Block IoT to Trusted (Rest)` ist aktiv (Minimalprinzip fuer IoT -> Intern).
 - `Allow HA to Roborock UDP 58866` ist aktiv.
 - `Allow HA to Roborock TCP 58867` ist aktiv.
@@ -136,7 +145,10 @@ Hinweise:
 ### Segmentierungsstatus und Betriebsentscheidung
 
 - Die IoT-Zone ist produktiv von Intern getrennt; keine Rueckkehr in ein unsegmentiertes Netz.
-- Der entscheidende Stabilitaetsfix war die aktivierte Option fuer automatischen Rueckverkehr auf erlaubten Flows.
+- VLAN-/RA-Leak ueber den Pfad zum SX105 war Ursache dafuer, dass Windows zeitweise fremde VLAN-Praefixe wie `f901` und `f902` gesehen hat; dieser Fehler ist behoben.
+- Der Port vom UniFi-Switch zum SX105 ist bewusst ein reiner `Access Trusted`-Port.
+- Auf dem SX105 werden keine VLAN-Trunks gefahren; `Native VLAN: Trusted`, alle getaggten VLANs blockiert.
+- Der entscheidende Stabilitaetsfix fuer den laufenden IoT-Betrieb war die aktivierte Option fuer automatischen Rueckverkehr auf erlaubten Flows.
 - Das zuletzt beobachtete Zigbee2MQTT-Problem war ein Adapter-/Session-Thema und kein VLAN-/Firewall-Problem.
 - Der SLZB-Adapter bleibt vorerst bewusst im Trusted-Netz, um Stabilitaet waehrend des laufenden Betriebs zu priorisieren.
 
@@ -145,31 +157,47 @@ Hinweise:
 - PPPoE laeuft auf der UCGF.
 - VLAN-Tagging fuer den WAN-Zugang ist auf UniFi auf `VLAN 7` gesetzt.
 - DrayTek Vigor 167 arbeitet ohne eigenes VLAN-Tagging als Bridge.
-- Cloudflare DynDNS wird direkt aus UniFi aktualisiert (`home.leimnitz.de`).
+- `home.leimnitz.de` bleibt fuer WireGuard bewusst `IPv4-only`.
+- Der `A`-Record zeigt auf die WAN-IPv4 der UCGF.
+- Fuer `home.leimnitz.de` gibt es aktuell bewusst keinen `AAAA`-Record, solange WireGuard auf der UCGF laeuft.
+- Keine oeffentliche IPv6-Freigabe fuer QNAP, Home Assistant, AdGuard oder NGINX.
 - NGINX bleibt zentraler Reverse Proxy.
-- AdGuard Primary ist `192.168.178.11`.
-- AdGuard Secondary ist `192.168.178.12` (synchronisierte Backup-Instanz).
-- UniFi DNS ist fest gesetzt (kein Auto): LAN, WAN und WireGuard VPN zeigen auf `.11`.
+- WAN-IPv6-DNS in UniFi sollte auf automatisch bleiben; die zentrale Client-DNS-Steuerung erfolgt in den LAN-/VLAN-Netzen.
+- Telekom IPv6-PD funktioniert produktiv, aber globale Prefixe koennen sich bei Reboot oder WAN-Neuaufbau aendern.
 
-### DNS-Details fuer LAN und VPN
+### DNS-Details fuer LAN, VLANs und VPN
 
-- AdGuard lauscht auf `0.0.0.0:53`.
-- `private_networks` enthaelt auch `192.168.250.0/24`.
-- WireGuard-Clients erreichen DNS direkt und werden korrekt erkannt.
+- DNS-Primary IPv4 ist `192.168.178.11`.
+- DNS-Secondary IPv4 ist `192.168.178.12`.
+- Stabile interne IPv6-DNS-Ziele werden ueber ULA verteilt, nicht ueber dynamische Telekom-IPv6-Adressen.
+- UCGF Trusted ULA-Gateway ist `fd8b:178:178::1/64`.
+- AdGuard Primary VM hat die statische ULA `fd8b:178:178::11/64`.
+- Home Assistant hat die stabile EUI-64-ULA `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64`.
+- Home Assistant laeuft dafuer mit `ipv6 addr_gen_mode: eui64` und `ipv6 privacy: disabled`.
+- AdGuard auf Home Assistant musste nach der neuen IPv6-Adresse neu gestartet werden.
+- Ziel-DNS fuer interne Clients ist:
+  - `192.168.178.11`
+  - `192.168.178.12`
+  - `fd8b:178:178::11`
+  - `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5`
+- WireGuard-Clients aus `192.168.250.0/24` erreichen den internen DNS weiterhin direkt; `private_networks` enthaelt das VPN-Netz.
 
 ### Wichtige Betriebsregeln
 
+- Keine dynamischen Telekom-IPv6-Adressen als DNS-Ziel verteilen oder in Firewall-Objekten dauerhaft eintragen.
+- Keine `2003:f3:...`-Adressen fuer AdGuard dauerhaft in UniFi-Objekten pflegen.
+- `fd8b:178:178::11` ist der produktive Primary IPv6-DNS.
+- Home Assistant darf nicht als `fd8b:178:178::12` dokumentiert oder konfiguriert werden.
 - VLAN-uebergreifendes `mDNS` wird nicht als zuverlaessige Grundlage eingeplant.
 - Lokal integrierte IoT-Geraete arbeiten mit festen DHCP-Reservations und bei Bedarf nachgezogenen Ziel-IPs in Apps und Integrationen.
-- IPv6 ist derzeit bewusst deaktiviert (kein Mischbetrieb, kontrollierte spaetere Aktivierung).
-- Keine Rueckkehr zu QNAP als DNS-Host auf Port 53.
+- Keine Rueckkehr zu QNAP als DNS-Host auf Port `53`.
 
 ## 8. Physischer Ist-Zustand
 
 - Die physische Grundstruktur aus UCGF, eingebauten UniFi-Switches und den drei U7-AP-Pfaden ist produktiv.
-- WAN-Pfad wurde auf `DrayTek Vigor 167 (Bridge) -> UCGF WAN` umgestellt.
+- WAN-Pfad ist `DrayTek Vigor 167 (Bridge) -> UCGF WAN`.
 - FRITZ!Box ist an `UCGF Port 1` fuer Telefonie angebunden, nicht mehr als Internet-Upstream.
-- Der zuvor geplante UniFi-Switch-Ausbau ist umgesetzt; naechste Schritte sind jetzt Feintuning, Portprofil-Haertung und IPv6.
+- Der UniFi-Switch-Ausbau ist produktiv; aktuelle Feinarbeit betrifft DNS-Haertung, Portprofile und die saubere IPv6-/ULA-Verteilung.
 
 ## 9. Produktiver UniFi-Switch-Aufbau
 
@@ -188,6 +216,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - Der fruehere SX1008 ist ersetzt durch SX105.
 - Am SX105 haengen nur QNAP und Laptop.
 - Weitere Gastzimmer-Geraete haengen am USW Flex 2.5 oder im WLAN.
+- Der Uplink zum SX105 bleibt ein reiner Trusted-Access-Port; keine VLAN-Trunks ueber SX105.
 
 ### Porthinweis zur aktuellen Lage
 
@@ -199,39 +228,71 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - `Trunk / Backbone`: `Trusted + IoT + Guest`
 - `Access Trusted`: nur `192.168.178.0/24`
 - `Access IoT`: nur `10.10.20.0/24`
+- `SX105-Uplink`: `Access Trusted`, keine getaggten VLANs
 
 ## 10. Architekturhinweise
 
 - Das Trusted-LAN-Subnetz wurde bei der Migration und auch bei der VLAN-Einfuehrung nicht geaendert.
-- Providerunabhaengigkeit ist Zielbild: aktuell PPPoE via DSL/DrayTek, spaeter FTTH via ONT.
+- Providerunabhaengigkeit bleibt Zielbild: aktuell PPPoE via DSL/DrayTek, spaeter FTTH via ONT.
 - Es sollen keine Produktiv-Clients direkt am WAN-Uebergabepunkt betrieben werden.
 - Apps wie WLED muessen nach einem echten VLAN-Umzug auf die neue feste IoT-IP zeigen.
 - Home Assistant kennt die migrierten IoT-Geraete wieder und Alexa steuert diese Geraete weiterhin ueber Home Assistant.
+- Die interne DNS-Architektur ist absichtlich vom oeffentlichen Telekom-IPv6-Praefix entkoppelt.
 
 ## 11. Zielbild
 
-### Aktuelles Zielbild nach DNS-Konsolidierung
+### Aktuelles Zielbild fuer internes DNS
 
-- UCGF bleibt zentrales internes Gateway.
-- UCGF bleibt zentrale Policy-Instanz fuer Segmentierung und Firewall.
+- UCGF bleibt zentrales internes Gateway und zentrale Policy-Instanz fuer Segmentierung und Firewall.
 - FRITZ!Box bleibt nur noch Telefonie-Komponente im LAN.
-- DNS-Primary ist AdGuard auf VM `.11`.
-- DNS-Secondary bleibt auf `.12` als synchronisierte Backup-Instanz.
-- Home Assistant `.12` bleibt stabil erreichbar und zentrale Broker-/Steuerinstanz fuer IoT.
+- DNS-Primary bleibt AdGuard auf der VM unter `.11` und `fd8b:178:178::11`.
+- DNS-Secondary bleibt AdGuard auf Home Assistant unter `.12`; die stabile HA-ULA ist vorbereitet und wird nach erfolgreichem DNS-Test final als IPv6-DNS ausgerollt.
+- Home Assistant `.12` bleibt stabile Steuerinstanz fuer IoT und Smart Home.
 - `Smallnet` bleibt die eine Trusted-SSID.
 - `smallnet-iot` bleibt die eine IoT-SSID.
 - `Guest` bleibt das Gastnetz.
 - `smallnet-5g` soll mittelfristig entfallen.
-- Stabilitaet hat Vorrang vor maximaler Haertung und vor parallelen Umbauten.
+- Stabilitaet und nachvollziehbare interne DNS-Pfade haben Vorrang vor parallelen Umbauten.
 
-### Naechster Ausbauschritt
+### Naechster sinnvoller Schritt
 
-- zuerst 3 Tage Stabilitaetsbeobachtung ohne weitere strukturelle Eingriffe
-- danach HA-Kommunikation von IoT nach `.12` portbasiert einschraenken (statt `ANY`)
-- optional DNS-Enforcement fuer IoT (nur AdGuard `.11` und `.12` erlauben)
-- optional IoT -> Internet gezielt reduzieren
-- Logging fuer geblockte Verbindungen aktivieren (Feintuning/Diagnose)
-- kontrollierte IPv6-Aktivierung als separater, spaeterer Schritt
+1. HA-AdGuard IPv6-DNS final testen:
+
+   ```powershell
+   nslookup google.com fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+   ```
+
+2. Wenn erfolgreich, in UniFi `ADGUARD_DNS_V6` auf beide stabilen ULA-Ziele setzen:
+
+   ```text
+   fd8b:178:178::11
+   fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+   ```
+
+3. Danach in Trusted und IoT als IPv6-DNS verteilen:
+
+   ```text
+   fd8b:178:178::11
+   fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+   ```
+
+4. Clients erneuern und pruefen:
+
+   ```powershell
+   ipconfig /release6
+   ipconfig /renew6
+   ipconfig /flushdns
+   ipconfig /all
+   ```
+
+5. Erwarteter DNS-Stand auf Clients:
+
+   ```text
+   192.168.178.11
+   192.168.178.12
+   fd8b:178:178::11
+   fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+   ```
 
 ### Zielbild fuer FTTH
 
@@ -239,26 +300,39 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - DrayTek Vigor 167 entfaellt in diesem Zielbild
 - FRITZ!Box bleibt optional nur fuer Telefonie als interner Client
 
-## 12. Migrationsnotiz (2026-04-14)
+## 12. Migrationsnotiz (2026-05-08)
 
 - WAN-Cutover auf PPPoE ueber DrayTek-Bridge bleibt stabil.
 - Switch-Ausbau auf UniFi-Hardware ist produktiv.
-- DNS wurde auf dedizierte VM migriert: Primary `.11`, Secondary `.12`.
-- QNAP-AdGuard `.10` wurde deaktiviert.
-- UniFi DNS fuer LAN/WAN/VPN zeigt konsistent auf `.11`.
-- IoT-Zone ist produktiv getrennt; Intern -> IoT ist erlaubt, IoT -> Intern ist auf Ausnahmen reduziert.
-- Firewall-Rueckverkehr auf erlaubten Flows ist aktiv und war entscheidend fuer den stabilen Betrieb.
-- Zigbee2MQTT-Ausfallursache war Adapter-/Session-bezogen, nicht netzwerkseitig.
+- DNS bleibt auf dedizierter VM `.11` und Home Assistant `.12` konsolidiert.
+- QNAP-AdGuard `.10` bleibt deaktiviert.
+- IPv6-PD von Telekom funktioniert produktiv.
+- Trusted nutzt zusaetzlich die stabile ULA `fd8b:178:178::/64`.
+- UCGF fuehrt `fd8b:178:178::1/64` auf `br0` ueber ein idempotentes systemd-Script mit Timer.
+- Home Assistant wurde auf `ipv6 addr_gen_mode: eui64` und `ipv6 privacy: disabled` gesetzt.
+- Home Assistant nutzt damit stabil `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64`.
+- AdGuard auf Home Assistant musste nach der neuen IPv6-Adresse neu gestartet werden.
+- UniFi-Objekte fuer DNS werden getrennt nach IPv4 und IPv6 gepflegt.
+- Der SX105-Pfad wurde auf reinen Trusted-Access korrigiert; der vorherige VLAN-/RA-Leak ist behoben.
 
 ## 13. Offene Punkte
 
-- IoT -> HA ist aktuell zu breit gefasst (`ANY` statt zielgerichteter Ports).
-- DNS-Enforcement fuer IoT ist noch nicht final (potenziell noch alternative Resolver erreichbar).
-- IoT -> Internet ist noch nicht auf ein minimales Zielset reduziert.
-- Logging/Monitoring fuer gezielte Firewall-Drops ist noch nicht aktiv.
-- Architekturentscheidung offen: SLZB-06P10 langfristig ins IoT-Netz verschieben oder bewusst in Trusted belassen.
-- IPv6 derzeit nicht funktionsfaehig (noch kein Prefix auf WAN).
-- UniFi IPv6-Konfiguration (DHCPv6-PD + LAN-RA) steht weiterhin aus.
+- Pruefen, ob HA-AdGuard nach Neustart wirklich ueber IPv6 DNS antwortet:
+
+  ```powershell
+  nslookup google.com fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+  ```
+
+- Erst wenn dieser Test erfolgreich ist:
+  - HA-ULA in `ADGUARD_DNS_V6` aufnehmen
+  - HA-ULA zusaetzlich als IPv6-DNS in Trusted und IoT verteilen
+- IoT-Client testen:
+  - bekommt er nur das IoT-Praefix, keine fremden VLAN-Praefixe
+  - funktioniert DNS zu `fd8b:178:178::11` und spaeter ggf. auch zur HA-ULA
+- Firewall spaeter haerten:
+  - `Allow IoT to Home Assistant` ist aktuell noch breit
+  - Logging spaeter aktivieren und auf notwendige Ports reduzieren
+- Nach UniFi-Firmware-Updates pruefen, ob systemd-Service und Timer auf der UCGF weiterhin vorhanden sind.
 
 ## 14. Validierungscheckliste
 
@@ -266,13 +340,109 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - `Smallnet` haengt im Trusted-Netz `192.168.178.0/24`.
 - `smallnet-iot` haengt im IoT-Netz `10.10.20.0/24`.
 - `Guest` haengt im Gastnetz `10.10.30.0/24`.
+- Trusted-Gateway `192.168.178.1` und `fd8b:178:178::1` sind erreichbar.
 - IoT-Geraete erhalten `10.10.20.x` und sind in Home Assistant erreichbar.
+- IoT-Clients erhalten keine fremden VLAN-IPv6-Praefixe mehr.
 - Intern -> IoT funktioniert inkl. stateful Rueckverkehr stabil.
-- IoT -> Intern ist nur fuer DNS (`.11`, `.12`) und HA (`.12`) freigegeben.
-- Alexa steuert die ueber Home Assistant freigegebenen Geraete weiterhin.
-- Roborock arbeitet lokal in Home Assistant und faellt nicht auf die Cloud-API zurueck.
-- Zigbee2MQTT mit SLZB-06P10 (`192.168.178.62`) arbeitet stabil ueber den aktuellen Trusted-Pfad.
-- DNS fuer LAN/WAN/WireGuard zeigt konsistent auf `192.168.178.11`.
+- IoT -> Intern ist nur fuer DNS und Home Assistant freigegeben.
+- DNS-Primary IPv4 `192.168.178.11` antwortet.
+- DNS-Secondary IPv4 `192.168.178.12` antwortet.
+- DNS-Primary IPv6 `fd8b:178:178::11` antwortet.
+- HA-ULA `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5` antwortet nach Add-on-Neustart ebenfalls auf DNS, bevor sie breit ausgerollt wird.
+- Clients zeigen nach dem finalen Rollout die vier DNS-Ziele `.11`, `.12`, `fd8b:178:178::11` und die HA-ULA.
 - DNS-Rewrites `*.home.leimnitz.de` funktionieren im LAN und im VPN.
+- `home.leimnitz.de` bleibt oeffentlich IPv4-only und hat keinen `AAAA`-Record.
 - WireGuard-Clients aus `192.168.250.0/24` werden in AdGuard korrekt erkannt.
-- Cloudflare-DynDNS fuer `home.leimnitz.de` wird aus UniFi aktualisiert.
+
+## 15. Neustart- / Reboot-Checkliste
+
+### Nach UCGF-Reboot
+
+Auf der UCGF pruefen:
+
+```bash
+ip -6 addr show dev br0 | grep fd8b
+ip -6 route show | grep fd8b
+systemctl status add-trusted-ula.service
+systemctl list-timers | grep add-trusted-ula
+```
+
+Erwartung:
+
+```text
+inet6 fd8b:178:178::1/64 scope global
+fd8b:178:178::/64 dev br0
+add-trusted-ula.timer aktiv
+```
+
+Falls `fd8b` fehlt:
+
+```bash
+systemctl restart add-trusted-ula.service
+```
+
+Falls UniFi `br0` nach Provisioning wieder ueberschreibt, setzt der Timer die Adresse periodisch und idempotent erneut.
+
+### UCGF-Persistenz-Konfiguration
+
+- Script: `/data/scripts/add-trusted-ula.sh`
+- Service: `/etc/systemd/system/add-trusted-ula.service`
+- Timer: `/etc/systemd/system/add-trusted-ula.timer`
+
+Das Script setzt:
+
+```bash
+ip -6 addr add fd8b:178:178::1/64 dev br0
+```
+
+nur dann, wenn die Adresse fehlt.
+
+### Nach HA-Reboot
+
+Auf Home Assistant pruefen:
+
+```bash
+ha network info
+```
+
+Erwartung bei `enp0s20f0u4`:
+
+```text
+addr_gen_mode: eui64
+ip6_privacy: disabled
+fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64
+```
+
+Dann von Windows testen:
+
+```powershell
+ping -6 fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+nslookup google.com fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+```
+
+Falls Ping geht, aber DNS nicht:
+
+```text
+Home Assistant -> Add-ons -> AdGuard Home -> Neu starten
+```
+
+Danach erneut:
+
+```powershell
+nslookup google.com fd8b:178:178:0:6e1f:f7ff:fe1b:69c5
+```
+
+### Nach Telekom-Praefixwechsel
+
+Das ist normal. Alte `2003:f3:...`-Adressen koennen mit `PreferredLifetime 0` noch eine Weile sichtbar sein.
+
+Wichtig ist nur:
+
+```text
+fd8b:178:178::1 auf UCGF bleibt aktiv
+fd8b:178:178::11 auf AdGuard VM bleibt aktiv
+fd8b:178:178:0:6e1f:f7ff:fe1b:69c5 auf Home Assistant bleibt aktiv
+Clients bekommen DNS ueber fd8b-Adressen
+```
+
+Telekom-IPv6-Praefixe duerfen wechseln; die interne DNS-Architektur haengt nicht mehr daran.

@@ -4,25 +4,25 @@
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
-        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Heimnetz - Ist-Zustand nach UCGF-Migration und WLAN-VLAN-Einfuehrung" vertex="1">
+        <mxCell id="title" parent="1" style="text;html=1;strokeColor=none;fillColor=none;align=left;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontSize=24;fontStyle=1;" value="Heimnetz - Ist-Zustand mit UCGF, VLAN-Segmentierung und stabilem IPv6-ULA-DNS" vertex="1">
           <mxGeometry height="40" width="1300" x="40" y="20" as="geometry" />
         </mxCell>
         <mxCell id="internet" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" value="Internet / Provider" vertex="1">
           <mxGeometry height="60" width="150" x="80" y="100" as="geometry" />
         </mxCell>
-        <mxCell id="fritz" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="FRITZ!Box 7590 AX&#xa;Upstream-Gateway / NAT&#xa;192.168.180.1" vertex="1">
+        <mxCell id="fritz" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=13;" value="DrayTek Vigor 167&#xa;Bridge / Modem&#xa;kein eigenes VLAN-Tagging" vertex="1">
           <mxGeometry height="90" width="220" x="310" y="85" as="geometry" />
         </mxCell>
-        <mxCell id="wan" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="WAN / Vornetz&#xa;192.168.180.0/24" vertex="1">
+        <mxCell id="wan" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=13;" value="UCGF WAN&#xa;PPPoE + VLAN 7&#xa;Telekom VDSL" vertex="1">
           <mxGeometry height="70" width="170" x="600" y="95" as="geometry" />
         </mxCell>
-        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" value="UniFi Cloud Gateway Fiber&#xa;Gateway Trusted: 192.168.178.1&#xa;Gateway IoT: 10.10.20.1&#xa;Gateway Guest: 10.10.30.1&#xa;DHCP + zonenbasierte Firewall" vertex="1">
+        <mxCell id="ucgf" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" value="UniFi Cloud Gateway Fiber&#xa;GW Trusted: 192.168.178.1 / fd8b:178:178::1&#xa;GW IoT: 10.10.20.1&#xa;GW Guest: 10.10.30.1&#xa;DHCP + zonenbasierte Firewall" vertex="1">
           <mxGeometry height="120" width="300" x="840" y="70" as="geometry" />
         </mxCell>
-        <mxCell id="switching" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" value="Bestehende Switch-Infrastruktur&#xa;aktuell noch weitgehend Trusted / flach&#xa;VLAN-Rollout derzeit primaer ueber WLAN / APs" vertex="1">
+        <mxCell id="switching" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f5f5f5;strokeColor=#666666;fontSize=13;" value="UniFi-Managed-Switching produktiv&#xa;SX105-Uplink als Access Trusted&#xa;kein VLAN-Trunk ueber SX105" vertex="1">
           <mxGeometry height="110" width="280" x="1180" y="75" as="geometry" />
         </mxCell>
-        <mxCell id="trusted" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" value="Trusted / Default&#xa;192.168.178.0/24&#xa;SSID: Smallnet&#xa;2.4 / 5 / 6 GHz&#xa;WPA2/WPA3" vertex="1">
+        <mxCell id="trusted" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" value="Trusted / Default&#xa;192.168.178.0/24&#xa;ULA: fd8b:178:178::/64&#xa;SSID: Smallnet&#xa;2.4 / 5 / 6 GHz" vertex="1">
           <mxGeometry height="130" width="230" x="220" y="300" as="geometry" />
         </mxCell>
         <mxCell id="iot" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#ffe6cc;strokeColor=#d79b00;fontSize=14;" value="IoT / VLAN 20&#xa;10.10.20.0/24&#xa;SSID: smallnet-iot&#xa;2.4 GHz&#xa;WPA2" vertex="1">
@@ -34,7 +34,7 @@
         <mxCell id="legacy" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" value="Legacy / Uebergang&#xa;smallnet-5g ist nicht mehr Teil&#xa;des Zielbilds und soll spaeter entfallen" vertex="1">
           <mxGeometry height="100" width="270" x="1120" y="315" as="geometry" />
         </mxCell>
-        <mxCell id="infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Feste Dienste im Trusted-Netz&#xa;QNAP DNS: 192.168.178.10&#xa;Home Assistant: 192.168.178.12&#xa;AP-Infrastruktur und Management" vertex="1">
+        <mxCell id="infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Feste Dienste im Trusted-Netz&#xa;AdGuard VM: .11 / fd8b:178:178::11&#xa;Home Assistant: .12 / fd8b:...:69c5&#xa;FRITZ!Box nur Telefonie-Client" vertex="1">
           <mxGeometry height="110" width="270" x="80" y="500" as="geometry" />
         </mxCell>
         <mxCell id="trustedClients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1f5e7;strokeColor=#82b366;fontSize=13;" value="Trusted-Geraete&#xa;Phones / Tablets&#xa;EPSON ES-580W&#xa;HP Pro 9022e&#xa;Teufel Radio&#xa;MagentaTV" vertex="1">
@@ -46,16 +46,16 @@
         <mxCell id="guestClients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8d7da;strokeColor=#b85450;fontSize=13;" value="Guest-Geraete&#xa;nur Besuchergeraete&#xa;keine festen Haushaltsgeraete" vertex="1">
           <mxGeometry height="110" width="220" x="910" y="500" as="geometry" />
         </mxCell>
-        <mxCell id="rules" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" value="Aktive Kernregeln&#xa;Allow IoT to QNAP DNS&#xa;Allow Trusted to IoT&#xa;Allow HA to Roborock UDP 58866&#xa;Allow HA to Roborock TCP 58867" vertex="1">
+        <mxCell id="rules" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" value="Aktive Kernregeln&#xa;Allow IoT -&gt; ADGUARD_DNS (.11/.12)&#xa;Allow IoT -&gt; ADGUARD_DNS_V6 (fd8b...)&#xa;Allow Trusted -&gt; IoT&#xa;Allow HA -&gt; Roborock" vertex="1">
           <mxGeometry height="130" width="300" x="1170" y="490" as="geometry" />
         </mxCell>
-        <mxCell id="note1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Betriebsregeln&#xa;• Trusted bleibt auf 192.168.178.0/24&#xa;• mDNS wird nicht als VLAN-Grundlage eingeplant&#xa;• lokale IoT-Integrationen arbeiten mit DHCP-Reservationen und nachgezogenen Ziel-IPs" vertex="1">
+        <mxCell id="note1" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Betriebsregeln&#xa;• Trusted bleibt auf 192.168.178.0/24&#xa;• keine dynamischen Telekom-IPv6 als DNS&#xa;• mDNS nicht als VLAN-Grundlage einplanen" vertex="1">
           <mxGeometry height="120" width="440" x="80" y="690" as="geometry" />
         </mxCell>
-        <mxCell id="note2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="WiFi-Hinweis&#xa;• Smallnet: MLO bewusst deaktiviert&#xa;• smallnet-iot ohne Fast Roaming / BSS-Experimente&#xa;• 2.4 GHz fuer IoT ist im aktuellen Umfeld bewusst ausreichend" vertex="1">
+        <mxCell id="note2" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="WiFi- und Port-Hinweis&#xa;• Smallnet: MLO bewusst deaktiviert&#xa;• SX105 bleibt Access Trusted&#xa;• kein VLAN-/RA-Leak mehr ueber den SX105-Pfad" vertex="1">
           <mxGeometry height="120" width="380" x="570" y="690" as="geometry" />
         </mxCell>
-        <mxCell id="note3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Naechste Schritte&#xa;• smallnet-5g spaeter entfernen&#xa;• spaetere UniFi-Managed-Switch-Umruestung fuer mehr kabelgebundene VLAN-Fuehrung&#xa;• Zielbild FTTH: ONT -&gt; UCGF direkt" vertex="1">
+        <mxCell id="note3" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=12;" value="Naechste Schritte&#xa;• HA-AdGuard ueber fd8b:...:69c5 final testen&#xa;• danach HA-ULA in ADGUARD_DNS_V6 aufnehmen&#xa;• home.leimnitz.de bleibt ohne AAAA-Record" vertex="1">
           <mxGeometry height="120" width="470" x="1000" y="690" as="geometry" />
         </mxCell>
         <mxCell id="e1" edge="1" parent="1" source="internet" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;endArrow=block;endFill=1;strokeWidth=2;" target="fritz">
