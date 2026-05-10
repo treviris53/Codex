@@ -1,5 +1,39 @@
-# Version 1.0.0
+# Version: 1.1.0
 # /config/packages/winterbetrieb.yaml
+
+input_number:
+  winterbetrieb_ein_24h:
+    name: Winterbetrieb EIN 24h
+    icon: mdi:thermometer-low
+    min: 0
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: slider
+  winterbetrieb_ein_72h:
+    name: Winterbetrieb EIN 72h
+    icon: mdi:thermometer-low
+    min: 0
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: slider
+  winterbetrieb_aus_24h:
+    name: Winterbetrieb AUS 24h
+    icon: mdi:thermometer-high
+    min: 0
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: slider
+  winterbetrieb_aus_72h:
+    name: Winterbetrieb AUS 72h
+    icon: mdi:thermometer-high
+    min: 0
+    max: 25
+    step: 0.5
+    unit_of_measurement: °C
+    mode: slider
 
 template:
   # Tag-only Temperatur: nur wenn Sonne über Horizont, sonst unknown (none)
@@ -25,6 +59,10 @@ template:
           - sensor.season
           - sensor.aussentemperatur_mittel_24h
           - sensor.aussentemperatur_mittel_72h
+          - input_number.winterbetrieb_ein_24h
+          - input_number.winterbetrieb_ein_72h
+          - input_number.winterbetrieb_aus_24h
+          - input_number.winterbetrieb_aus_72h
     binary_sensor:
       - name: "Winterbetrieb empfohlen"
         unique_id: winterbetrieb_empfohlen
@@ -33,11 +71,19 @@ template:
           {% set t24 = states('sensor.aussentemperatur_mittel_24h') | float(99) %}
           {% set t72 = states('sensor.aussentemperatur_mittel_72h') | float(99) %}
           {% set not_summer = season != 'summer' %}
+          {% set ein_24h_raw = states('input_number.winterbetrieb_ein_24h') | float(0) %}
+          {% set ein_72h_raw = states('input_number.winterbetrieb_ein_72h') | float(0) %}
+          {% set aus_24h_raw = states('input_number.winterbetrieb_aus_24h') | float(0) %}
+          {% set aus_72h_raw = states('input_number.winterbetrieb_aus_72h') | float(0) %}
+          {% set ein_24h = 12 if ein_24h_raw <= 0 else ein_24h_raw %}
+          {% set ein_72h = 14 if ein_72h_raw <= 0 else ein_72h_raw %}
+          {% set aus_24h = 15 if aus_24h_raw <= 0 else aus_24h_raw %}
+          {% set aus_72h = 16 if aus_72h_raw <= 0 else aus_72h_raw %}
 
           {% if this.state == 'on' %}
-            {{ not_summer and (t24 < 15) and (t72 < 16) }}
+            {{ not_summer and (t24 < aus_24h) and (t72 < aus_72h) }}
           {% else %}
-            {{ not_summer and (t24 < 12) and (t72 < 14) }}
+            {{ not_summer and (t24 < ein_24h) and (t72 < ein_72h) }}
           {% endif %}
 
 sensor:

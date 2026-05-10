@@ -1754,12 +1754,42 @@ views:
                 name: Sommer-Schwelle Tagesmax (°C)
       - cards:
           - type: heading
+            heading: Winterbetrieb
+          - type: entities
+            title: Hysterese
+            show_header_toggle: false
+            entities:
+              - entity: input_number.winterbetrieb_ein_24h
+                name: Einschalten 24h (°C)
+              - entity: input_number.winterbetrieb_ein_72h
+                name: Einschalten 72h (°C)
+              - entity: input_number.winterbetrieb_aus_24h
+                name: Ausschalten 24h (°C)
+              - entity: input_number.winterbetrieb_aus_72h
+                name: Ausschalten 72h (°C)
+      - cards:
+          - type: heading
+            heading: Vergleichswerte
+          - type: entities
+            title: Temperaturmittel
+            show_header_toggle: false
+            entities:
+              - entity: sensor.aussentemperatur_mittel_24h
+                name: Aussen 24h
+              - entity: sensor.aussentemperatur_mittel_72h
+                name: Aussen 72h
+      - cards:
+          - type: heading
             heading: Hinweise
           - type: markdown
             content: |
               Die Heating-App bleibt bewusst träge.
 
               Sofortige Anwendungen sind weiter Sonderfälle.
+
+              Winterbetrieb nutzt getrennte Ein- und Ausschalt-Schwellen als Hysterese.
+
+              Solange die neuen Helfer noch auf 0 stehen, gelten intern weiter die bisherigen Standardwerte 12/14/15/16 °C.
 
               Dieses Dashboard ändert nur die Bedienstruktur, nicht die Laufzeitlogik.
 

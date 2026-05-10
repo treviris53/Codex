@@ -301,6 +301,8 @@ In `dashboards/sieker_hub_v2.yaml` liegen die Heating-Views modular unter:
 | --- | --- |
 | Betriebsmodus | Heizungsautomatik und Debug-Logging |
 | Stellschrauben | Abwesenheitsschwelle und Sommer-Schwellwert |
+| Winterbetrieb | Editierbare Ein- und Ausschalt-Schwellen fuer 24h- und 72h-Aussenmittel mit Hysterese |
+| Vergleichswerte | Aussenmittel 24h und 72h als Leseflaeche fuer die Einordnung der Schwellwerte |
 | Hinweise | Bedienhinweise ohne Aenderung der fachlichen Laufzeitlogik; Parameter bleiben direkt editierbar |
 
 ### Inhalte des manuellen Szenen-Einstiegs `wohnen-szenen`
