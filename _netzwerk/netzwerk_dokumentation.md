@@ -1,6 +1,6 @@
 # Netzwerkdokumentation - Ist-Zustand mit UCGF, VLAN-Segmentierung und stabilem internem IPv6-DNS
 
-Stand: 2026-05-08
+Stand: 2026-05-28
 
 ## 1. Kontext
 
@@ -67,6 +67,7 @@ Hinweise:
 
 - QNAP-AdGuard auf `.10` ist gestoppt und bleibt ausser Betrieb.
 - DNS-Rewrites fuer `*.home.leimnitz.de` werden in AdGuard gepflegt.
+- Auf der Ubuntu-VM `.11` laeuft zusaetzlich der periodische Cloudflare-Updater fuer den oeffentlichen `AAAA`-Record von `wg.leimnitz.de`.
 - Home Assistant nutzt bewusst nicht `fd8b:178:178::12`; diese Adresse ist dort nicht vorhanden.
 
 ## 5. SSID- und Rollenmodell
@@ -157,13 +158,60 @@ Hinweise:
 - PPPoE laeuft auf der UCGF.
 - VLAN-Tagging fuer den WAN-Zugang ist auf UniFi auf `VLAN 7` gesetzt.
 - DrayTek Vigor 167 arbeitet ohne eigenes VLAN-Tagging als Bridge.
-- `home.leimnitz.de` bleibt fuer WireGuard bewusst `IPv4-only`.
+- `home.leimnitz.de` bleibt als Bestands-/Reverse-Proxy-Name bewusst `IPv4-only`.
 - Der `A`-Record zeigt auf die WAN-IPv4 der UCGF.
 - Fuer `home.leimnitz.de` gibt es aktuell bewusst keinen `AAAA`-Record, solange WireGuard auf der UCGF laeuft.
+- `wg.leimnitz.de` ist der getrennte oeffentliche WireGuard-Endpunktname.
+- Fuer `wg.leimnitz.de` existieren in Cloudflare ein `A`- und ein `AAAA`-Record im Modus `DNS only`.
+- Der `AAAA`-Record von `wg.leimnitz.de` wird auf der Ubuntu-/AdGuard-VM `.11` per Script und `systemd`-Timer gepflegt.
+- Das Script liest die aktuelle globale IPv6 der VM, extrahiert daraus das aktuelle Telekom-/Trusted-Praefix und setzt in Cloudflare gezielt `<Praefix>::1` als Ziel fuer die UCGF-/WireGuard-Erreichbarkeit.
 - Keine oeffentliche IPv6-Freigabe fuer QNAP, Home Assistant, AdGuard oder NGINX.
 - NGINX bleibt zentraler Reverse Proxy.
 - WAN-IPv6-DNS in UniFi sollte auf automatisch bleiben; die zentrale Client-DNS-Steuerung erfolgt in den LAN-/VLAN-Netzen.
 - Telekom IPv6-PD funktioniert produktiv, aber globale Prefixe koennen sich bei Reboot oder WAN-Neuaufbau aendern.
+
+### Cloudflare-AAAA-Update fuer WireGuard
+
+Zweck:
+
+- Der oeffentliche WireGuard-Endpunkt bleibt unter `wg.leimnitz.de` stabil erreichbar, obwohl sich das globale Telekom-IPv6-Praefix aendern darf.
+- `home.leimnitz.de` bleibt davon getrennt und weiterhin bewusst ohne `AAAA`-Record.
+
+Abhaengigkeiten:
+
+- Ausfuehrungsort ist die Ubuntu-/AdGuard-VM `192.168.178.11`.
+- Cloudflare-API-Token mit mindestens `DNS Edit` fuer die Zone `leimnitz.de`.
+- Cloudflare-Zone `leimnitz.de` mit vorhandenem `AAAA`-Record fuer `wg.leimnitz.de`.
+- Auf der VM sind `curl`, `jq`, `iproute2` und `systemd` verfuegbar.
+
+Eingaenge / Parameter:
+
+- Token-Datei auf der VM: `/etc/cloudflare-wg.env`
+- Relevante Parameter: `CF_TOKEN`, `ZONE_NAME=leimnitz.de`, `RECORD_NAME=wg.leimnitz.de`, `IFACE=ens3`
+- Script-Pfad: `/usr/local/sbin/update-cloudflare-wg-aaaa.sh`
+- Timer/Service: `cf-wg-aaaa.timer` und `cf-wg-aaaa.service`
+
+Ausgaben / Nebenwirkungen:
+
+- Der Cloudflare-`AAAA`-Record von `wg.leimnitz.de` wird bei Bedarf auf die aus dem aktuellen Praefix berechnete UCGF-Adresse `<Praefix>::1` aktualisiert.
+- Keine Aenderung am internen DNS-Modell mit ULA-Adressen.
+- Keine Aenderung an `home.leimnitz.de`; dieser Name bleibt oeffentlich `IPv4-only`.
+- Logausgaben landen ueber `logger` im Journal der VM.
+
+Betriebsmodell:
+
+- Beim Start liest das Script die globale IPv6 der VM auf `ens3`.
+- Daraus werden die ersten vier Hextets als aktuelles Provider-/Trusted-Praefix abgeleitet.
+- Als Ziel wird daraus `::1` gebildet, also die oeffentlich erreichbare UCGF-/WireGuard-IPv6 innerhalb des aktuellen Praefixes.
+- Der Timer startet nach Boot und anschliessend periodisch alle `10` Minuten.
+- Wenn sich das Ziel nicht geaendert hat, beendet sich das Script ohne Cloudflare-Update.
+
+Troubleshooting:
+
+- Wenn kein globales IPv6 auf `ens3` gefunden wird, bricht das Script ohne Update ab.
+- Wenn Zone oder Record in Cloudflare fehlen, bleibt der bestehende DNS-Stand unveraendert und das Journal zeigt den Fehler.
+- Wenn `wg.leimnitz.de` auf einen alten Wert zeigt, zuerst `journalctl -u cf-wg-aaaa.service -n 50` auf der VM pruefen.
+- Bei Interface-Aenderungen auf der VM muss `IFACE` in `/etc/cloudflare-wg.env` angepasst werden.
 
 ### DNS-Details fuer LAN, VLANs und VPN
 
@@ -315,7 +363,15 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - UniFi-Objekte fuer DNS werden getrennt nach IPv4 und IPv6 gepflegt.
 - Der SX105-Pfad wurde auf reinen Trusted-Access korrigiert; der vorherige VLAN-/RA-Leak ist behoben.
 
-## 13. Offene Punkte
+## 13. Migrationsnotiz (2026-05-28)
+
+- Oeffentliche WireGuard-Erreichbarkeit ist DNS-seitig jetzt sauber von `home.leimnitz.de` getrennt.
+- `home.leimnitz.de` bleibt Reverse-Proxy-/Bestandsname ohne `AAAA`-Record.
+- `wg.leimnitz.de` ist als eigener Cloudflare-Endpunkt fuer WireGuard dokumentiert.
+- Auf der Ubuntu-/AdGuard-VM `.11` laeuft ein periodischer Cloudflare-`AAAA`-Updater fuer `wg.leimnitz.de`.
+- Der Updater berechnet aus der aktuellen globalen IPv6 der VM das aktuelle WAN-/WireGuard-Ziel `<Praefix>::1` und patcht nur bei echter Aenderung.
+
+## 14. Offene Punkte
 
 - Pruefen, ob HA-AdGuard nach Neustart wirklich ueber IPv6 DNS antwortet:
 
@@ -334,7 +390,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
   - Logging spaeter aktivieren und auf notwendige Ports reduzieren
 - Nach UniFi-Firmware-Updates pruefen, ob systemd-Service und Timer auf der UCGF weiterhin vorhanden sind.
 
-## 14. Validierungscheckliste
+## 15. Validierungscheckliste
 
 - PPPoE-WAN ist verbunden und zeigt eine oeffentliche IPv4.
 - `Smallnet` haengt im Trusted-Netz `192.168.178.0/24`.
@@ -352,9 +408,12 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - Clients zeigen nach dem finalen Rollout die vier DNS-Ziele `.11`, `.12`, `fd8b:178:178::11` und die HA-ULA.
 - DNS-Rewrites `*.home.leimnitz.de` funktionieren im LAN und im VPN.
 - `home.leimnitz.de` bleibt oeffentlich IPv4-only und hat keinen `AAAA`-Record.
+- `wg.leimnitz.de` liefert oeffentlich weiterhin den `A`-Record der UCGF-WAN-IPv4.
+- `wg.leimnitz.de` liefert oeffentlich einen `AAAA`-Record auf die aktuelle UCGF-/WireGuard-IPv6 `<Praefix>::1`.
+- Der Cloudflare-Updater auf der Ubuntu-/AdGuard-VM `.11` laeuft nach Boot und periodisch weiter.
 - WireGuard-Clients aus `192.168.250.0/24` werden in AdGuard korrekt erkannt.
 
-## 15. Neustart- / Reboot-Checkliste
+## 16. Neustart- / Reboot-Checkliste
 
 ### Nach UCGF-Reboot
 
@@ -446,3 +505,19 @@ Clients bekommen DNS ueber fd8b-Adressen
 ```
 
 Telekom-IPv6-Praefixe duerfen wechseln; die interne DNS-Architektur haengt nicht mehr daran.
+
+Zusaetzlich fuer den oeffentlichen WireGuard-Endpunkt pruefen:
+
+```bash
+systemctl status cf-wg-aaaa.timer
+journalctl -u cf-wg-aaaa.service -n 50
+dig AAAA wg.leimnitz.de @1.1.1.1 +short
+```
+
+Erwartung:
+
+```text
+Timer aktiv
+letzter Lauf ohne API-Fehler
+wg.leimnitz.de zeigt auf die aktuelle UCGF-/WireGuard-IPv6 <Praefix>::1
+```

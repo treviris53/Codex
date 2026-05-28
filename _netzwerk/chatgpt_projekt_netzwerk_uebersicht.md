@@ -1,6 +1,6 @@
 # ChatGPT-Projekt: Netzwerk-Uebersicht (kompakter, uebertragbarer Stand)
 
-Stand dieser Zusammenfassung: 2026-04-14
+Stand dieser Zusammenfassung: 2026-05-28
 Quellbasis: `_netzwerk/netzwerk_dokumentation.md`
 
 ## 1. Kontext
@@ -11,6 +11,7 @@ Segmentierung in Zonen:
 - Intern (`192.168.178.0/24`) fuer Clients, Home Assistant und Infrastruktur
 - IoT (`10.10.20.0/24`) fuer Smart-Home-Geraete
 - DNS ueber AdGuard `.11` und `.12`
+- Oeffentlicher WireGuard-Endpunkt getrennt als `wg.leimnitz.de` mit Cloudflare-`A`+`AAAA`
 - Home Assistant (`.12`) als zentrale Steuerinstanz
 - Zigbee2MQTT mit SLZB-06P10 (`192.168.178.62`, PoE, aktuell im Intern-Netz)
 
@@ -35,6 +36,8 @@ Saubere Segmentierung nach Trust-Level:
 - Rueckverkehr auf erlaubten Flows ist aktiv (entscheidender Stabilitaetsfix).
 - Zigbee2MQTT-Thema war Adapter-/Session-bedingt und kein Netzwerkproblem.
 - SLZB verbleibt aktuell im Intern-Netz, um Stabilitaet zu priorisieren.
+- `home.leimnitz.de` bleibt oeffentlich bewusst `IPv4-only`.
+- `wg.leimnitz.de` ist der getrennte WireGuard-Endpunktname; der `AAAA`-Record wird auf der AdGuard-VM `.11` per Cloudflare-Update-Job nachgefuehrt.
 
 ## 4. Offene Punkte
 
@@ -48,6 +51,7 @@ Saubere Segmentierung nach Trust-Level:
 
 - UCGF bleibt zentrale Policy-Instanz.
 - AdGuard `.11` bleibt Primary DNS.
+- AdGuard `.11` uebernimmt zusaetzlich den Cloudflare-AAAA-Update-Job fuer `wg.leimnitz.de`.
 - HA `.12` muss stabil erreichbar bleiben.
 - keine Rueckkehr zu unsegmentiertem Netz.
 - keine unnoetige Komplexitaet / keine parallelen Umbauten.
