@@ -138,6 +138,11 @@ Abstaende zu Schwellwerten, Freigaben, Richtungspruefungen und die Endzustaende
 | Lokale Bedingungen | Lux und Raumtemperatur je Seite |
 | Endzustand | `beschattung_ost_aktiv` bzw. `beschattung_west_aktiv` |
 
+Hinweis West-Lux-Entprellung (seit 2026-06-03):
+
+- `binary_sensor.beschattung_lux_west_ok` schaltet weiterhin schnell auf `on`.
+- Das Ausschalten (`off`) ist um 3 Minuten verzoegert (`delay_off`), damit kurze Wolkenphasen nicht sofort zu Gegenfahrten fuehren.
+
 ### Ergebnislogik
 
 Ost ist aktiv, wenn gleichzeitig gilt:
@@ -466,6 +471,8 @@ Hinweis zur V2-Migration:
 - Beschattungsentscheidungen entstehen ausschliesslich in `beschattung_templates.yaml`.
 - Lux- und Raumtemperaturpruefungen in der Beschattung nutzen Hysterese
   (ein/aus mit getrennten Schwellwerten), um Flattern nahe Grenzwerten zu reduzieren.
+- West-Lux nutzt zusaetzlich seit 2026-06-03 eine asymmetrische Entprellung:
+  `on` bleibt schnell, `off` wird um 3 Minuten verzoegert.
 - Beschattungs-Zielpositionen fuer Ost/West sind separat konfigurierbar, um
   lokale Sensorpositionen (z. B. West-Luxsensor hinter Rollladen) zu beruecksichtigen.
 - Nord bleibt bewusst asymmetrisch: eigenes Apply, aber kein manueller Override-Boolean-Pfad.

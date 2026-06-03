@@ -1,9 +1,11 @@
-# Version: 1.1.0
+# Version: 1.2.0
 # Migration note (2026-04-05): West temperature source moved from the retired
 # FRITZ repeater sensor to sensor.temperatur_sensor_bme280_temperatur_bme280. Keep the
 # internal freigabe reference aligned with the active runtime entity ID.
 # Migration note (2026-04-12): Added lux/temperature hysteresis around
 # threshold checks to reduce oscillation near cutoff values.
+# Migration note (2026-06-03): West lux gating keeps fast ON behavior, but
+# delays OFF by 3 minutes to reduce shutter flutter during short cloud dips.
 # Ownership: Diese Templates treffen die fachliche Beschattungsentscheidung.
 # Nachgelagerte Dateien konsumieren nur die resultierenden Binary-Sensoren bzw.
 # die daraus abgeleiteten Output-Booleans und duplizieren die Entscheidung nicht.
@@ -249,6 +251,7 @@ template:
       - name: "Beschattung Lux West OK"
         unique_id: beschattung_lux_west_ok
         icon: mdi:weather-sunny
+        delay_off: "00:03:00"
         state: >
           {% set lx = states('sensor.lichtsensor_schlafzimmer_illuminance') | float(-999) %}
           {% set thr = states('input_number.beschattung_lux_west_min') | float(700) %}
