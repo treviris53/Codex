@@ -1,13 +1,14 @@
 # Netzwerkdokumentation - Ist-Zustand mit UCGF, VLAN-Segmentierung und stabilem internem IPv6-DNS
 
-Stand: 2026-05-28
+Stand: 2026-06-05
 
 ## 1. Kontext
 
 - UniFi Cloud Gateway Fiber (UCGF) ist produktiver Router, Gateway, DHCP-, WLAN- und Firewall-Knoten.
 - WAN laeuft ueber Telekom VDSL mit `PPPoE` auf der UCGF; vorgelagert arbeitet ein `DrayTek Vigor 167` als Bridge/Modem.
 - VLAN-Tagging fuer den WAN-Zugang liegt auf der UCGF bei `VLAN 7`.
-- FRITZ!Box ist nicht mehr Router oder WAN-Upstream, sondern nur noch Telefonie- und Client-System hinter UniFi im Trusted-LAN.
+- FRITZ!Box `4690` arbeitet im Trusted-LAN unter `192.168.178.2` nur noch als Telefonie-System, DECT-Basis und Client hinter UniFi.
+- Die FRITZ!Box ist weder Router noch DHCP-Instanz noch Teil der WLAN-Infrastruktur.
 - Aktive interne Netze:
   - Trusted / Intern: `192.168.178.0/24`, `VLAN 1`, Gateway `192.168.178.1`
   - IoT: `10.10.20.0/24`, `VLAN 20`, Gateway `10.10.20.1`
@@ -34,7 +35,7 @@ Internet / Telekom VDSL
    - Guest / VLAN 30     10.10.30.0/24
 
 Seitenspur:
-UCGF Port 1 -> FRITZ!Box 7590 AX (Telefonie / Client im Trusted-LAN)
+UCGF Port 1 -> FRITZ!Box 4690 (`192.168.178.2`, Telefonie / DECT / Client im Trusted-LAN)
 
 VPN:
 UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
@@ -56,7 +57,7 @@ UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
 | --- | --- | --- | --- |
 | UCGF | `192.168.178.1` | `fd8b:178:178::1/64` auf `br0` | Router / DHCP / VLAN-Gateway / Firewall / PPPoE-WAN |
 | DrayTek Vigor 167 | n/a (Bridge) | n/a | DSL-Modem/Bridge vor UCGF |
-| FRITZ!Box 7590 AX | DHCP-Client im Trusted-LAN | keine feste interne Dokumentationsadresse gepflegt | Telefonie-System, nicht mehr WAN-Upstream |
+| FRITZ!Box 4690 | `192.168.178.2` | keine feste interne Dokumentationsadresse gepflegt | Telefonie-System / DECT-Basis / Client im Trusted-LAN; nicht Router, nicht DHCP, nicht WLAN-Infrastruktur |
 | QNAP NAS | `192.168.178.10` | keine produktive DNS-Rolle | Infrastruktur-Host fuer VM / Docker / Reverse Proxy |
 | Ubuntu VM (QNAP) | `192.168.178.11` | `fd8b:178:178::11/64` | AdGuard Primary (zentrale DNS-Instanz) |
 | Home Assistant | `192.168.178.12` | `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64` | Automation + AdGuard Secondary (synchronisierte Backup-Instanz) |
@@ -124,7 +125,7 @@ Hinweise:
 - S24-Ultra (beide Geraete)
 - Tab-S10-Ultra
 - Teufel RADIO 3SIXTY
-- FRITZ!Box 7590 AX (Telefonie-Client)
+- FRITZ!Box 4690 (`192.168.178.2`, Telefonie / DECT)
 
 ### Guest
 
@@ -244,7 +245,7 @@ Troubleshooting:
 
 - Die physische Grundstruktur aus UCGF, eingebauten UniFi-Switches und den drei U7-AP-Pfaden ist produktiv.
 - WAN-Pfad ist `DrayTek Vigor 167 (Bridge) -> UCGF WAN`.
-- FRITZ!Box ist an `UCGF Port 1` fuer Telefonie angebunden, nicht mehr als Internet-Upstream.
+- FRITZ!Box 4690 ist an `UCGF Port 1` fuer Telefonie und DECT angebunden, nicht mehr als Internet-Upstream.
 - Der UniFi-Switch-Ausbau ist produktiv; aktuelle Feinarbeit betrifft DNS-Haertung, Portprofile und die saubere IPv6-/ULA-Verteilung.
 
 ## 9. Produktiver UniFi-Switch-Aufbau
@@ -268,7 +269,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 
 ### Porthinweis zur aktuellen Lage
 
-- `UCGF Port 1` ist aktuell durch die FRITZ!Box (Telefonie-Client) belegt.
+- `UCGF Port 1` ist aktuell durch die FRITZ!Box 4690 (`192.168.178.2`) belegt.
 - Der Portplan fuer Backbone/Uplinks muss bei weiteren Optimierungen laufend mit den real belegten UCGF-Ports abgeglichen werden.
 
 ### Planungsregel fuer Portprofile
@@ -292,7 +293,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 ### Aktuelles Zielbild fuer internes DNS
 
 - UCGF bleibt zentrales internes Gateway und zentrale Policy-Instanz fuer Segmentierung und Firewall.
-- FRITZ!Box bleibt nur noch Telefonie-Komponente im LAN.
+- FRITZ!Box 4690 bleibt nur noch Telefonie- und DECT-Komponente im LAN.
 - DNS-Primary bleibt AdGuard auf der VM unter `.11` und `fd8b:178:178::11`.
 - DNS-Secondary bleibt AdGuard auf Home Assistant unter `.12`; die stabile HA-ULA ist vorbereitet und wird nach erfolgreichem DNS-Test final als IPv6-DNS ausgerollt.
 - Home Assistant `.12` bleibt stabile Steuerinstanz fuer IoT und Smart Home.
@@ -346,7 +347,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 
 - `ONT -> UCGF` direkt
 - DrayTek Vigor 167 entfaellt in diesem Zielbild
-- FRITZ!Box bleibt optional nur fuer Telefonie als interner Client
+- FRITZ!Box bleibt optional nur fuer Telefonie als interner Client; aktuell ist dies die FRITZ!Box 4690 unter `192.168.178.2`
 
 ## 12. Migrationsnotiz (2026-05-08)
 
@@ -371,7 +372,14 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - Auf der Ubuntu-/AdGuard-VM `.11` laeuft ein periodischer Cloudflare-`AAAA`-Updater fuer `wg.leimnitz.de`.
 - Der Updater berechnet aus der aktuellen globalen IPv6 der VM das aktuelle WAN-/WireGuard-Ziel `<Praefix>::1` und patcht nur bei echter Aenderung.
 
-## 14. Offene Punkte
+## 14. Migrationsnotiz (2026-06-05)
+
+- Die bisherige FRITZ!Box `7590 AX` ist ausser Betrieb und als Rueckfallgeraet eingelagert.
+- Produktiv im Trusted-LAN arbeitet jetzt die FRITZ!Box `4690` unter `192.168.178.2`.
+- Die Rolle der FRITZ!Box bleibt unveraendert: Telefonie-System, DECT-Basis und Client im Trusted-LAN.
+- Die FRITZ!Box uebernimmt weiterhin weder Routing noch DHCP noch WLAN-Infrastruktur.
+
+## 15. Offene Punkte
 
 - Pruefen, ob HA-AdGuard nach Neustart wirklich ueber IPv6 DNS antwortet:
 
@@ -390,12 +398,13 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
   - Logging spaeter aktivieren und auf notwendige Ports reduzieren
 - Nach UniFi-Firmware-Updates pruefen, ob systemd-Service und Timer auf der UCGF weiterhin vorhanden sind.
 
-## 15. Validierungscheckliste
+## 16. Validierungscheckliste
 
 - PPPoE-WAN ist verbunden und zeigt eine oeffentliche IPv4.
 - `Smallnet` haengt im Trusted-Netz `192.168.178.0/24`.
 - `smallnet-iot` haengt im IoT-Netz `10.10.20.0/24`.
 - `Guest` haengt im Gastnetz `10.10.30.0/24`.
+- FRITZ!Box 4690 ist unter `192.168.178.2` im Trusted-LAN erreichbar.
 - Trusted-Gateway `192.168.178.1` und `fd8b:178:178::1` sind erreichbar.
 - IoT-Geraete erhalten `10.10.20.x` und sind in Home Assistant erreichbar.
 - IoT-Clients erhalten keine fremden VLAN-IPv6-Praefixe mehr.
@@ -413,7 +422,7 @@ Der UniFi-Switch-Aufbau ist produktiv umgesetzt. Basis blieb das in `netzwerkdia
 - Der Cloudflare-Updater auf der Ubuntu-/AdGuard-VM `.11` laeuft nach Boot und periodisch weiter.
 - WireGuard-Clients aus `192.168.250.0/24` werden in AdGuard korrekt erkannt.
 
-## 16. Neustart- / Reboot-Checkliste
+## 17. Neustart- / Reboot-Checkliste
 
 ### Nach UCGF-Reboot
 

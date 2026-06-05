@@ -34,7 +34,7 @@
         <mxCell id="legacy" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=13;" value="Legacy / Uebergang&#xa;smallnet-5g ist nicht mehr Teil&#xa;des Zielbilds und soll spaeter entfallen" vertex="1">
           <mxGeometry height="100" width="270" x="1120" y="315" as="geometry" />
         </mxCell>
-        <mxCell id="infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Feste Dienste im Trusted-Netz&#xa;AdGuard VM: .11 / fd8b:178:178::11&#xa;Home Assistant: .12 / fd8b:...:69c5&#xa;FRITZ!Box nur Telefonie-Client" vertex="1">
+        <mxCell id="infra" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1d5e7;strokeColor=#9673a6;fontSize=13;" value="Feste Dienste im Trusted-Netz&#xa;AdGuard VM: .11 / fd8b:178:178::11&#xa;Home Assistant: .12 / fd8b:...:69c5&#xa;FRITZ!Box 4690: .2 / Telefonie / DECT" vertex="1">
           <mxGeometry height="110" width="270" x="80" y="500" as="geometry" />
         </mxCell>
         <mxCell id="trustedClients" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#e1f5e7;strokeColor=#82b366;fontSize=13;" value="Trusted-Geraete&#xa;Phones / Tablets&#xa;EPSON ES-580W&#xa;HP Pro 9022e&#xa;Teufel Radio&#xa;MagentaTV" vertex="1">
