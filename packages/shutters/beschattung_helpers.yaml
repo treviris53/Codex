@@ -1,6 +1,8 @@
-# Version 1.1.0
+# Version 1.2.0
 # Migration note (2026-04-12): Added adjustable hysteresis helpers for
 # lux/temperature gating to stabilize Beschattung decisions around thresholds.
+# Migration note (2026-06-07): Extended Lux helper ranges for Ost/West so
+# high-threshold and wide-hysteresis tuning is possible from the dashboard.
 ########################################
 # Beschattung - komplett parametrierbar
 # Outputs fix: input_boolean.beschattung_ost / input_boolean.beschattung_west
@@ -79,7 +81,7 @@ input_number:
   beschattung_lux_ost_min:
     name: "Lux Ost min"
     min: 0
-    max: 20000
+    max: 80000
     step: 50
     unit_of_measurement: "lx"
     mode: box
@@ -88,7 +90,7 @@ input_number:
   beschattung_lux_west_min:
     name: "Lux West min"
     min: 0
-    max: 20000
+    max: 80000
     step: 50
     unit_of_measurement: "lx"
     mode: box
@@ -115,22 +117,20 @@ input_number:
   beschattung_lux_ost_hysterese:
     name: "Lux Ost Hysterese"
     min: 0
-    max: 2000
+    max: 10000
     step: 25
     unit_of_measurement: "lx"
     mode: box
     icon: mdi:chart-bell-curve-cumulative
-    initial: 200
 
   beschattung_lux_west_hysterese:
     name: "Lux West Hysterese"
     min: 0
-    max: 2000
+    max: 10000
     step: 25
     unit_of_measurement: "lx"
     mode: box
     icon: mdi:chart-bell-curve-cumulative
-    initial: 300
 
   beschattung_temp_ost_hysterese:
     name: "Temp Ost Hysterese"
