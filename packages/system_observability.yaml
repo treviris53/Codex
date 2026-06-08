@@ -1,5 +1,5 @@
-# Version: 1.1.0
-# Change note (2026-05-08): Feature - add AdGuard primary DNS reachability checks via command_line binary sensors.
+# Version: 1.2.1
+# Change note (2026-06-08): Use FRITZ!Box 4690 tracker as primary telefonie source, keep legacy fallback.
 
 input_boolean:
   system_debug:
@@ -35,6 +35,27 @@ command_line:
       scan_interval: 60
 
 template:
+  - sensor:
+      - name: "UniFi FRITZ!Box Telefonie Status"
+        unique_id: unifi_fritzbox_telefonie_status
+        icon: mdi:phone-classic
+        state: >
+          {% set primary = states('device_tracker.unifi_default_34_e1_a9_27_05_db') | lower %}
+          {% set legacy = states('device_tracker.fritzbox_telefon') | lower %}
+          {% set raw = primary if primary not in ['unknown', 'unavailable'] else legacy %}
+          {% if raw == 'home' %}
+            online
+          {% elif raw == 'not_home' %}
+            offline
+          {% elif raw in ['unknown', 'unavailable'] %}
+            {{ raw }}
+          {% else %}
+            {{ raw if raw | length > 0 else 'unknown' }}
+          {% endif %}
+        attributes:
+          source_entity_primary: device_tracker.unifi_default_34_e1_a9_27_05_db
+          source_entity_legacy_fallback: device_tracker.fritzbox_telefon
+
   # Uptime: trigger-based (updates immediately at start and then every minute)
   - trigger:
       - platform: homeassistant
