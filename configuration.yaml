@@ -22,9 +22,18 @@ scene: !include scenes.yaml
 template: !include_dir_merge_list templates/
 
 # Keep the internal HA database small (InfluxDB is independent)
+# Change note (2026-06-08): Reduce recorder write pressure to prevent backup pre-lock timeouts.
 recorder:
   purge_keep_days: 14
   auto_purge: true
+  exclude:
+    entity_globs:
+      - sensor.*_last_seen
+    entities:
+      - sensor.ucg_fiber_memory_utilization
+      - sensor.ucg_fiber_ucg_fiber_cpu_temperature
+      - sensor.ucg_fiber_cpu_utilization
+      - sensor.ucg_fiber_ucg_fiber_local_temperature
 
 # InfluxDB (runs as Home Assistant add-on on HA-OS)
 influxdb:
