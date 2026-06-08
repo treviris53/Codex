@@ -151,7 +151,7 @@
           entities:
             - entity: device_tracker.ucg_fiber
               name: UCG Fiber (Gateway)
-            - entity: sensor.unifi_fritzbox_telefonie_status
+            - entity: sensor.unifi_fritz_box_telefonie_status
               name: FRITZ!Box (Telefonie)
             - entity: device_tracker.nas8649a0
               name: QNAP (.10)

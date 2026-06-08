@@ -1,5 +1,5 @@
-# Version: 1.3.0
-# Change note (2026-06-08): Switch FRITZ!Box telefonie status from device-tracker proxy to SIP TCP port checks (5060/5061).
+# Version: 1.3.2
+# Change note (2026-06-08): Align template references with runtime entity IDs (fritz_box slug) and keep dashboard compatibility.
 
 input_boolean:
   system_debug:
@@ -38,7 +38,7 @@ command_line:
       name: "FRITZ!Box Telefonie SIP TCP 5060 OK"
       unique_id: fritzbox_telefonie_sip_tcp_5060_ok
       command: >-
-        python3 -c "import socket; s=socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.settimeout(1.5); rc=s.connect_ex(('192.168.178.2', 5060)); s.close(); print('OK' if rc == 0 else 'FAIL')"
+        nc -z -w2 192.168.178.2 5060 >/dev/null 2>&1 && echo OK || echo FAIL
       payload_on: "OK"
       payload_off: "FAIL"
       device_class: connectivity
@@ -48,7 +48,7 @@ command_line:
       name: "FRITZ!Box Telefonie SIP TCP 5061 OK"
       unique_id: fritzbox_telefonie_sip_tcp_5061_ok
       command: >-
-        python3 -c "import socket; s=socket.socket(socket.AF_INET, socket.SOCK_STREAM); s.settimeout(1.5); rc=s.connect_ex(('192.168.178.2', 5061)); s.close(); print('OK' if rc == 0 else 'FAIL')"
+        nc -z -w2 192.168.178.2 5061 >/dev/null 2>&1 && echo OK || echo FAIL
       payload_on: "OK"
       payload_off: "FAIL"
       device_class: connectivity
@@ -60,8 +60,8 @@ template:
         unique_id: unifi_fritzbox_telefonie_status
         icon: mdi:phone-classic
         state: >
-          {% set sip_5060_ok = is_state('binary_sensor.fritzbox_telefonie_sip_tcp_5060_ok', 'on') %}
-          {% set sip_5061_ok = is_state('binary_sensor.fritzbox_telefonie_sip_tcp_5061_ok', 'on') %}
+          {% set sip_5060_ok = is_state('binary_sensor.fritz_box_telefonie_sip_tcp_5060_ok', 'on') %}
+          {% set sip_5061_ok = is_state('binary_sensor.fritz_box_telefonie_sip_tcp_5061_ok', 'on') %}
           {% if sip_5060_ok or sip_5061_ok %}
             online
           {% else %}
@@ -70,8 +70,8 @@ template:
         attributes:
           check_host: 192.168.178.2
           check_mode: "SIP TCP port reachability"
-          sip_tcp_5060_state: "{{ states('binary_sensor.fritzbox_telefonie_sip_tcp_5060_ok') }}"
-          sip_tcp_5061_state: "{{ states('binary_sensor.fritzbox_telefonie_sip_tcp_5061_ok') }}"
+          sip_tcp_5060_state: "{{ states('binary_sensor.fritz_box_telefonie_sip_tcp_5060_ok') }}"
+          sip_tcp_5061_state: "{{ states('binary_sensor.fritz_box_telefonie_sip_tcp_5061_ok') }}"
 
   # Uptime: trigger-based (updates immediately at start and then every minute)
   - trigger:

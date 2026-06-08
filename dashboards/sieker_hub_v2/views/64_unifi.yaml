@@ -229,7 +229,7 @@
                 ]]]
             - type: custom:button-card
               template: hub_metric_card
-              entity: sensor.unifi_fritzbox_telefonie_status
+              entity: sensor.unifi_fritz_box_telefonie_status
               name: FRITZ!Box Telefonie
               icon: mdi:phone-classic
               state_display: >
