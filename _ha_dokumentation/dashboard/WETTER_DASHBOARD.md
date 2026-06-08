@@ -47,6 +47,8 @@ Verwendete DWD-Sensoren umfassen unter anderem:
 - `sensor.hamburg_fu_sonneneinstrahlung`
 - `sensor.hamburg_fu_sonnenscheindauer`
 - `sensor.hamburg_fu_vorhersagezeit_local`
+- `sensor.hamburg_wandsbek_aktuelle_warnstufe`
+- `sensor.hamburg_wandsbek_vorwarnstufe`
 
 Radar-Karten:
 
@@ -175,6 +177,13 @@ Mit der aktuellen Detail-Anpassung wurden ausserdem:
 - `Temperatur` mit `Atmosphäre`, `Temperatur-Verlauf` mit `Wind` sowie `Niederschlag` mit `Strahlung` neu gruppiert
 - `Astronomie` als eigene breite Sektion unterhalb der Messkarten angeordnet
 - sichtbare UI-Bezeichnungen konsequent auf deutsche Schreibweise mit Umlauten umgestellt
+
+Mit der nachfolgenden Warnstufen-Erweiterung wurden ausserdem:
+
+- in `Aktuell` eine kompakte Sektion `Warnstufen` direkt auf dem Einstiegsscreen ergänzt
+- `sensor.hamburg_wandsbek_aktuelle_warnstufe` und `sensor.hamburg_wandsbek_vorwarnstufe` als farbcodierte Karten ergänzt
+- eine numerische Farbzuordnung umgesetzt: `0` grün, `1` gelb, `2` orange, `>=3` rot, `unknown/unavailable` grau
+- Zusatzinfos `warning_count` und `last_update` als Kartenuntertext eingeblendet
 
 ## Troubleshooting
 

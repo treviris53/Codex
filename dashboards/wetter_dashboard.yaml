@@ -46,6 +46,221 @@ views:
                 icon: mdi:weather-cloudy-arrow-right
                 tap_action:
                   action: more-info
+          - type: heading
+            heading: Warnstufen
+            heading_style: title
+          - type: grid
+            columns: 2
+            square: false
+            cards:
+              - type: custom:button-card
+                entity: sensor.hamburg_wandsbek_aktuelle_warnstufe
+                name: Aktuelle Warnstufe
+                icon: mdi:alert
+                show_state: true
+                show_label: true
+                tap_action:
+                  action: more-info
+                state_display: |
+                  [[[
+                    return entity?.state ?? '-';
+                  ]]]
+                label: |
+                  [[[
+                    const warningCount = entity?.attributes?.warning_count ?? '-';
+                    const rawUpdate = entity?.attributes?.last_update;
+                    const update = rawUpdate
+                      ? new Date(rawUpdate).toLocaleString('de-DE', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })
+                      : '-';
+                    return `Warnungen ${warningCount} · Update ${update}`;
+                  ]]]
+                styles:
+                  card:
+                    - padding: 12px
+                    - border-radius: 12px
+                    - border: 1px solid rgba(140, 140, 140, 0.22)
+                    - background-color: rgba(140, 140, 140, 0.10)
+                  grid:
+                    - grid-template-areas: '"i n" "i s" "l l"'
+                    - grid-template-columns: 32px 1fr
+                  icon:
+                    - color: var(--secondary-text-color)
+                  name:
+                    - justify-self: start
+                    - font-size: 17px
+                  state:
+                    - justify-self: start
+                    - font-size: 30px
+                    - font-weight: 700
+                  label:
+                    - justify-self: start
+                    - text-align: left
+                    - white-space: normal
+                state:
+                  - operator: template
+                    value: |
+                      [[[
+                        const raw = entity?.state;
+                        return raw === 'unknown' || raw === 'unavailable';
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(140, 140, 140, 0.12)
+                      icon:
+                        - color: var(--secondary-text-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 0;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(76, 175, 80, 0.18)
+                        - border: 1px solid rgba(76, 175, 80, 0.33)
+                      icon:
+                        - color: var(--success-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 1;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(255, 193, 7, 0.20)
+                        - border: 1px solid rgba(255, 193, 7, 0.35)
+                      icon:
+                        - color: var(--warning-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 2;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(255, 152, 0, 0.22)
+                        - border: 1px solid rgba(255, 152, 0, 0.37)
+                      icon:
+                        - color: var(--warning-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) >= 3;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(244, 67, 54, 0.24)
+                        - border: 1px solid rgba(244, 67, 54, 0.38)
+                      icon:
+                        - color: var(--error-color)
+              - type: custom:button-card
+                entity: sensor.hamburg_wandsbek_vorwarnstufe
+                name: Vorwarnstufe
+                icon: mdi:alert-outline
+                show_state: true
+                show_label: true
+                tap_action:
+                  action: more-info
+                state_display: |
+                  [[[
+                    return entity?.state ?? '-';
+                  ]]]
+                label: |
+                  [[[
+                    const warningCount = entity?.attributes?.warning_count ?? '-';
+                    const rawUpdate = entity?.attributes?.last_update;
+                    const update = rawUpdate
+                      ? new Date(rawUpdate).toLocaleString('de-DE', {
+                          day: '2-digit',
+                          month: '2-digit',
+                          hour: '2-digit',
+                          minute: '2-digit'
+                        })
+                      : '-';
+                    return `Warnungen ${warningCount} · Update ${update}`;
+                  ]]]
+                styles:
+                  card:
+                    - padding: 12px
+                    - border-radius: 12px
+                    - border: 1px solid rgba(140, 140, 140, 0.22)
+                    - background-color: rgba(140, 140, 140, 0.10)
+                  grid:
+                    - grid-template-areas: '"i n" "i s" "l l"'
+                    - grid-template-columns: 32px 1fr
+                  icon:
+                    - color: var(--secondary-text-color)
+                  name:
+                    - justify-self: start
+                    - font-size: 17px
+                  state:
+                    - justify-self: start
+                    - font-size: 30px
+                    - font-weight: 700
+                  label:
+                    - justify-self: start
+                    - text-align: left
+                    - white-space: normal
+                state:
+                  - operator: template
+                    value: |
+                      [[[
+                        const raw = entity?.state;
+                        return raw === 'unknown' || raw === 'unavailable';
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(140, 140, 140, 0.12)
+                      icon:
+                        - color: var(--secondary-text-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 0;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(76, 175, 80, 0.18)
+                        - border: 1px solid rgba(76, 175, 80, 0.33)
+                      icon:
+                        - color: var(--success-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 1;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(255, 193, 7, 0.20)
+                        - border: 1px solid rgba(255, 193, 7, 0.35)
+                      icon:
+                        - color: var(--warning-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) === 2;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(255, 152, 0, 0.22)
+                        - border: 1px solid rgba(255, 152, 0, 0.37)
+                      icon:
+                        - color: var(--warning-color)
+                  - operator: template
+                    value: |
+                      [[[
+                        return Number(entity?.state) >= 3;
+                      ]]]
+                    styles:
+                      card:
+                        - background-color: rgba(244, 67, 54, 0.24)
+                        - border: 1px solid rgba(244, 67, 54, 0.38)
+                      icon:
+                        - color: var(--error-color)
           - type: custom:button-card
             entity: sensor.hamburg_fu_temperatur
             name: Hamburg-Fuhlsbüttel
