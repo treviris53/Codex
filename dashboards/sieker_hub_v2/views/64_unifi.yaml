@@ -229,14 +229,14 @@
                 ]]]
             - type: custom:button-card
               template: hub_metric_card
-              entity: device_tracker.fritzbox_telefon
+              entity: sensor.unifi_fritzbox_telefonie_status
               name: FRITZ!Box Telefonie
               icon: mdi:phone-classic
               state_display: >
                 [[[
                   const value = String(entity?.state ?? '').toLowerCase();
-                  if (value === 'home') return 'Online';
-                  if (value === 'not_home') return 'Offline';
+                  if (value === 'online') return 'Online';
+                  if (value === 'offline') return 'Offline';
                   return entity?.state ?? '—';
                 ]]]
     - cards:
