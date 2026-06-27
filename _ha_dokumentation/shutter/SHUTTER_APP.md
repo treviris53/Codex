@@ -303,6 +303,10 @@ Fuer Ost und West wird ein Override gesetzt, wenn:
 - die Positionsdifferenz mindestens 2 Prozentpunkte betraegt
 - die letzte Automatikfahrt mehr als 90 Sekunden her ist
 
+Zusaetzlicher Ost-Guard (seit 2026-06-27):
+
+- fuer Ost wird waehrend geoeffnetem Tuerkontakt und in den ersten 20 Sekunden nach einem Tuerkontaktwechsel kein manueller Override gesetzt
+
 ## `packages/shutters/rollladen_automations_override.yaml`
 
 ### Funktion

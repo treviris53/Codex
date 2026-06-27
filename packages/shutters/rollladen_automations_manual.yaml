@@ -1,4 +1,7 @@
-# Version: 1.0.0
+# Version: 1.1.0
+# Migration note (2026-06-27): Ost-Override-Erkennung ignoriert Bewegungen
+# waehrend und kurz nach Tuerkontaktwechsel, um Fehlklassifikation in der
+# Fenster-Failsafe-Sequenz zu vermeiden.
 # Ownership: Diese Datei erkennt nur manuelle Fahrten und setzt die
 # Override-Booleans. Die automatische Rueckkehr laeuft getrennt ueber
 # rollladen_automations_override.yaml; Core-/Apply-Logik konsumiert den
@@ -25,11 +28,15 @@ automation:
         state: "off"
       - condition: template
         value_template: >
-          {% set last = as_timestamp(states('input_datetime.rollladen_last_auto_ost')) | default(0) %}
+          {% set last = as_timestamp(states('input_datetime.rollladen_last_auto_ost'), 0) %}
           {% set age = now().timestamp() - last %}
+          {% set door_state = states('binary_sensor.kuche_balkon_turkontakt') %}
+          {% set door_obj = states.binary_sensor.kuche_balkon_turkontakt %}
+          {% set door_last = as_timestamp(door_obj.last_changed, 0) if door_obj is not none else 0 %}
+          {% set door_age = now().timestamp() - door_last %}
           {% set fromp = trigger.from_state.attributes.current_position if trigger.from_state else none %}
           {% set top = trigger.to_state.attributes.current_position if trigger.to_state else none %}
-          {{ (top is not none) and (fromp is not none) and (((top - fromp) | abs) >= 2) and (age > 90) }}
+          {{ (top is not none) and (fromp is not none) and (((top - fromp) | abs) >= 2) and (age > 90) and (door_state == 'off') and (door_age > 20) }}
     action:
       - service: input_boolean.turn_on
         target:
