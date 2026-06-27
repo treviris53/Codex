@@ -69,7 +69,6 @@ views:
                   ]]]
                 label: |
                   [[[
-                    const warningCount = entity?.attributes?.warning_count ?? '-';
                     const rawUpdate = entity?.attributes?.last_update;
                     const parsedUpdate = rawUpdate ? new Date(rawUpdate) : null;
                     const update = parsedUpdate && !Number.isNaN(parsedUpdate.getTime())
@@ -81,30 +80,41 @@ views:
                         })
                       : '-';
                     const attrs = entity?.attributes ?? {};
-                    const values = [
-                      attrs.warning_1_headline,
-                      attrs.warning_1_event,
-                      attrs.warning_1_description,
-                      attrs.headline,
-                      attrs.event,
-                      attrs.description
-                    ];
-                    const reasons = [];
-                    for (const value of values) {
-                      if (typeof value === 'string') {
-                        const cleaned = value.trim();
-                        if (cleaned && cleaned !== 'unknown' && !reasons.includes(cleaned)) {
-                          reasons.push(cleaned);
+                    const warningCount = Number(attrs.warning_count ?? 0);
+                    const pick = (keys) => {
+                      for (const key of keys) {
+                        const value = attrs[key];
+                        if (typeof value === 'string') {
+                          const cleaned = value.replace(/\s+/g, ' ').trim();
+                          if (cleaned && cleaned !== 'unknown') {
+                            return cleaned;
+                          }
                         }
                       }
-                    }
-                    let reason = reasons.join(' · ');
-                    if (!reason) {
-                      reason = Number(warningCount) > 0
-                        ? 'Warnung aktiv, Grundtext nicht verfuegbar'
-                        : 'Keine aktive Warnung';
-                    }
-                    return `${reason}\nWarnungen ${warningCount} · Update ${update}`;
+                      return '';
+                    };
+                    const shorten = (text, max) => {
+                      if (!text) return '';
+                      return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+                    };
+                    const firstSentence = (text) => {
+                      if (!text) return '';
+                      const normalized = text.replace(/\s+/g, ' ').trim();
+                      const parts = normalized.split('. ');
+                      return parts[0] ? `${parts[0].replace(/\.$/, '')}.` : '';
+                    };
+                    const headline = pick(['warning_1_headline', 'headline']);
+                    const eventText = pick(['warning_1_event', 'event']);
+                    const description = pick(['warning_1_description', 'description']);
+
+                    const line1 = shorten(
+                      headline || eventText || (warningCount > 0 ? 'Warnung aktiv' : 'Keine aktive Warnung'),
+                      56
+                    );
+                    const line2Base = firstSentence(description) || (eventText && eventText !== line1 ? eventText : '');
+                    const line2 = shorten(line2Base, 78);
+                    const line3 = `Update ${update}`;
+                    return line2 ? `${line1}\n${line2}\n${line3}` : `${line1}\n${line3}`;
                   ]]]
                 styles:
                   card:
@@ -203,7 +213,6 @@ views:
                   ]]]
                 label: |
                   [[[
-                    const warningCount = entity?.attributes?.warning_count ?? '-';
                     const rawUpdate = entity?.attributes?.last_update;
                     const parsedUpdate = rawUpdate ? new Date(rawUpdate) : null;
                     const update = parsedUpdate && !Number.isNaN(parsedUpdate.getTime())
@@ -215,30 +224,41 @@ views:
                         })
                       : '-';
                     const attrs = entity?.attributes ?? {};
-                    const values = [
-                      attrs.warning_1_headline,
-                      attrs.warning_1_event,
-                      attrs.warning_1_description,
-                      attrs.headline,
-                      attrs.event,
-                      attrs.description
-                    ];
-                    const reasons = [];
-                    for (const value of values) {
-                      if (typeof value === 'string') {
-                        const cleaned = value.trim();
-                        if (cleaned && cleaned !== 'unknown' && !reasons.includes(cleaned)) {
-                          reasons.push(cleaned);
+                    const warningCount = Number(attrs.warning_count ?? 0);
+                    const pick = (keys) => {
+                      for (const key of keys) {
+                        const value = attrs[key];
+                        if (typeof value === 'string') {
+                          const cleaned = value.replace(/\s+/g, ' ').trim();
+                          if (cleaned && cleaned !== 'unknown') {
+                            return cleaned;
+                          }
                         }
                       }
-                    }
-                    let reason = reasons.join(' · ');
-                    if (!reason) {
-                      reason = Number(warningCount) > 0
-                        ? 'Warnung aktiv, Grundtext nicht verfuegbar'
-                        : 'Keine aktive Warnung';
-                    }
-                    return `${reason}\nWarnungen ${warningCount} · Update ${update}`;
+                      return '';
+                    };
+                    const shorten = (text, max) => {
+                      if (!text) return '';
+                      return text.length > max ? `${text.slice(0, max - 1)}…` : text;
+                    };
+                    const firstSentence = (text) => {
+                      if (!text) return '';
+                      const normalized = text.replace(/\s+/g, ' ').trim();
+                      const parts = normalized.split('. ');
+                      return parts[0] ? `${parts[0].replace(/\.$/, '')}.` : '';
+                    };
+                    const headline = pick(['warning_1_headline', 'headline']);
+                    const eventText = pick(['warning_1_event', 'event']);
+                    const description = pick(['warning_1_description', 'description']);
+
+                    const line1 = shorten(
+                      headline || eventText || (warningCount > 0 ? 'Warnung aktiv' : 'Keine aktive Warnung'),
+                      56
+                    );
+                    const line2Base = firstSentence(description) || (eventText && eventText !== line1 ? eventText : '');
+                    const line2 = shorten(line2Base, 78);
+                    const line3 = `Update ${update}`;
+                    return line2 ? `${line1}\n${line2}\n${line3}` : `${line1}\n${line3}`;
                   ]]]
                 styles:
                   card:

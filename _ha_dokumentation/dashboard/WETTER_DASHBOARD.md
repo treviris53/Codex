@@ -193,6 +193,8 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
 - ohne aktive Warnung erscheint der Fallback `Keine aktive Warnung`
 - lange Warntexte werden in den Karten gezielt umbrochen (`overflow-wrap`, `word-break`)
 - `more-info` ist sowohl auf Tap als auch Hold gesetzt, um jederzeit die volle Entitaetsmeldung zu oeffnen
+- die Kartentexte auf ein kompaktes Kurzformat verdichtet: Kurztitel, Kernsatz, Update-Zeit
+- die Vollversion der Warnmeldung bleibt ausschliesslich im `more-info` erhalten
 
 ## Troubleshooting
 
