@@ -185,6 +185,13 @@ Mit der nachfolgenden Warnstufen-Erweiterung wurden ausserdem:
 - eine numerische Farbzuordnung umgesetzt: `0` grün, `1` gelb, `2` orange, `>=3` rot, `unknown/unavailable` grau
 - Zusatzinfos `warning_count` und `last_update` als Kartenuntertext eingeblendet
 
+Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
+
+- in beiden Warnkarten eine dynamische Grundtext-Zeile aktiviert
+- bevorzugt werden vorhandene Textattribute wie `warning_1_headline`, `warning_1_event`, `warning_1_description`, `headline`, `event`, `description` angezeigt
+- bei aktiver Warnung ohne Textattribute erscheint der Fallback `Warnung aktiv, Grundtext nicht verfuegbar`
+- ohne aktive Warnung erscheint der Fallback `Keine aktive Warnung`
+
 ## Troubleshooting
 
 - Wenn Radar-Karten leer bleiben, Existenz und Verfügbarkeit von

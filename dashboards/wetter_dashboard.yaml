@@ -69,15 +69,38 @@ views:
                   [[[
                     const warningCount = entity?.attributes?.warning_count ?? '-';
                     const rawUpdate = entity?.attributes?.last_update;
-                    const update = rawUpdate
-                      ? new Date(rawUpdate).toLocaleString('de-DE', {
+                    const parsedUpdate = rawUpdate ? new Date(rawUpdate) : null;
+                    const update = parsedUpdate && !Number.isNaN(parsedUpdate.getTime())
+                      ? parsedUpdate.toLocaleString('de-DE', {
                           day: '2-digit',
                           month: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit'
                         })
                       : '-';
-                    return `Warnungen ${warningCount} · Update ${update}`;
+                    const attrs = entity?.attributes ?? {};
+                    const candidateKeys = [
+                      'warning_1_headline',
+                      'warning_1_event',
+                      'warning_1_description',
+                      'headline',
+                      'event',
+                      'description'
+                    ];
+                    let reason = '';
+                    for (const key of candidateKeys) {
+                      const value = attrs[key];
+                      if (typeof value === 'string' && value.trim() !== '' && value !== 'unknown') {
+                        reason = value.trim();
+                        break;
+                      }
+                    }
+                    if (!reason) {
+                      reason = Number(warningCount) > 0
+                        ? 'Warnung aktiv, Grundtext nicht verfuegbar'
+                        : 'Keine aktive Warnung';
+                    }
+                    return `${reason}\nWarnungen ${warningCount} · Update ${update}`;
                   ]]]
                 styles:
                   card:
@@ -100,7 +123,7 @@ views:
                   label:
                     - justify-self: start
                     - text-align: left
-                    - white-space: normal
+                    - white-space: pre-line
                 state:
                   - operator: template
                     value: |
@@ -173,15 +196,38 @@ views:
                   [[[
                     const warningCount = entity?.attributes?.warning_count ?? '-';
                     const rawUpdate = entity?.attributes?.last_update;
-                    const update = rawUpdate
-                      ? new Date(rawUpdate).toLocaleString('de-DE', {
+                    const parsedUpdate = rawUpdate ? new Date(rawUpdate) : null;
+                    const update = parsedUpdate && !Number.isNaN(parsedUpdate.getTime())
+                      ? parsedUpdate.toLocaleString('de-DE', {
                           day: '2-digit',
                           month: '2-digit',
                           hour: '2-digit',
                           minute: '2-digit'
                         })
                       : '-';
-                    return `Warnungen ${warningCount} · Update ${update}`;
+                    const attrs = entity?.attributes ?? {};
+                    const candidateKeys = [
+                      'warning_1_headline',
+                      'warning_1_event',
+                      'warning_1_description',
+                      'headline',
+                      'event',
+                      'description'
+                    ];
+                    let reason = '';
+                    for (const key of candidateKeys) {
+                      const value = attrs[key];
+                      if (typeof value === 'string' && value.trim() !== '' && value !== 'unknown') {
+                        reason = value.trim();
+                        break;
+                      }
+                    }
+                    if (!reason) {
+                      reason = Number(warningCount) > 0
+                        ? 'Warnung aktiv, Grundtext nicht verfuegbar'
+                        : 'Keine aktive Warnung';
+                    }
+                    return `${reason}\nWarnungen ${warningCount} · Update ${update}`;
                   ]]]
                 styles:
                   card:
@@ -204,7 +250,7 @@ views:
                   label:
                     - justify-self: start
                     - text-align: left
-                    - white-space: normal
+                    - white-space: pre-line
                 state:
                   - operator: template
                     value: |
