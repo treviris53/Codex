@@ -61,6 +61,8 @@ views:
                 show_label: true
                 tap_action:
                   action: more-info
+                hold_action:
+                  action: more-info
                 state_display: |
                   [[[
                     return entity?.state ?? '-';
@@ -79,22 +81,24 @@ views:
                         })
                       : '-';
                     const attrs = entity?.attributes ?? {};
-                    const candidateKeys = [
-                      'warning_1_headline',
-                      'warning_1_event',
-                      'warning_1_description',
-                      'headline',
-                      'event',
-                      'description'
+                    const values = [
+                      attrs.warning_1_headline,
+                      attrs.warning_1_event,
+                      attrs.warning_1_description,
+                      attrs.headline,
+                      attrs.event,
+                      attrs.description
                     ];
-                    let reason = '';
-                    for (const key of candidateKeys) {
-                      const value = attrs[key];
-                      if (typeof value === 'string' && value.trim() !== '' && value !== 'unknown') {
-                        reason = value.trim();
-                        break;
+                    const reasons = [];
+                    for (const value of values) {
+                      if (typeof value === 'string') {
+                        const cleaned = value.trim();
+                        if (cleaned && cleaned !== 'unknown' && !reasons.includes(cleaned)) {
+                          reasons.push(cleaned);
+                        }
                       }
                     }
+                    let reason = reasons.join(' · ');
                     if (!reason) {
                       reason = Number(warningCount) > 0
                         ? 'Warnung aktiv, Grundtext nicht verfuegbar'
@@ -124,6 +128,9 @@ views:
                     - justify-self: start
                     - text-align: left
                     - white-space: pre-line
+                    - overflow-wrap: anywhere
+                    - word-break: break-word
+                    - line-height: 1.35
                 state:
                   - operator: template
                     value: |
@@ -188,6 +195,8 @@ views:
                 show_label: true
                 tap_action:
                   action: more-info
+                hold_action:
+                  action: more-info
                 state_display: |
                   [[[
                     return entity?.state ?? '-';
@@ -206,22 +215,24 @@ views:
                         })
                       : '-';
                     const attrs = entity?.attributes ?? {};
-                    const candidateKeys = [
-                      'warning_1_headline',
-                      'warning_1_event',
-                      'warning_1_description',
-                      'headline',
-                      'event',
-                      'description'
+                    const values = [
+                      attrs.warning_1_headline,
+                      attrs.warning_1_event,
+                      attrs.warning_1_description,
+                      attrs.headline,
+                      attrs.event,
+                      attrs.description
                     ];
-                    let reason = '';
-                    for (const key of candidateKeys) {
-                      const value = attrs[key];
-                      if (typeof value === 'string' && value.trim() !== '' && value !== 'unknown') {
-                        reason = value.trim();
-                        break;
+                    const reasons = [];
+                    for (const value of values) {
+                      if (typeof value === 'string') {
+                        const cleaned = value.trim();
+                        if (cleaned && cleaned !== 'unknown' && !reasons.includes(cleaned)) {
+                          reasons.push(cleaned);
+                        }
                       }
                     }
+                    let reason = reasons.join(' · ');
                     if (!reason) {
                       reason = Number(warningCount) > 0
                         ? 'Warnung aktiv, Grundtext nicht verfuegbar'
@@ -251,6 +262,9 @@ views:
                     - justify-self: start
                     - text-align: left
                     - white-space: pre-line
+                    - overflow-wrap: anywhere
+                    - word-break: break-word
+                    - line-height: 1.35
                 state:
                   - operator: template
                     value: |

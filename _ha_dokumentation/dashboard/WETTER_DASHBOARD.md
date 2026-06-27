@@ -191,6 +191,8 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
 - bevorzugt werden vorhandene Textattribute wie `warning_1_headline`, `warning_1_event`, `warning_1_description`, `headline`, `event`, `description` angezeigt
 - bei aktiver Warnung ohne Textattribute erscheint der Fallback `Warnung aktiv, Grundtext nicht verfuegbar`
 - ohne aktive Warnung erscheint der Fallback `Keine aktive Warnung`
+- lange Warntexte werden in den Karten gezielt umbrochen (`overflow-wrap`, `word-break`)
+- `more-info` ist sowohl auf Tap als auch Hold gesetzt, um jederzeit die volle Entitaetsmeldung zu oeffnen
 
 ## Troubleshooting
 
