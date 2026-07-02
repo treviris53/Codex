@@ -1,4 +1,4 @@
-# Version: 1.0.1
+# Version: 1.0.2
 homeassistant:
   packages: !include_dir_named packages
   auth_providers:
@@ -75,23 +75,6 @@ http:
     - 192.168.178.10        # QNAP/NPM Host
     - 172.29.0.0/16         # Docker-Bridge auf QNAP (falls NPM von dort kommt)
 
-notify:
-  - name: "Email_SMTP"
-    platform: smtp
-    server: "securesmtp.t-online.de"
-    port: 587
-    timeout: 15
-    encryption: starttls
-    username: !secret smtp_user
-    password: !secret smtp_password
-
-    # Optional: move sender/recipient into secrets.yaml for cleaner config
-    # sender: !secret smtp_sender
-    # recipient:
-    #   - !secret smtp_recipient
-    sender: !secret smtp_sender
-    recipient:
-      - !secret smtp_recipient
 # Dashboard Definitionen als yaml Version: 1.0.0
 lovelace:
   mode: storage
