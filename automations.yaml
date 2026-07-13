@@ -130,7 +130,7 @@
         value_template: '{{ trigger.id == ''tv_off'' }}'
       sequence:
       - target:
-          entity_id: light.licht_fernseher
+          entity_id: light.wohnzimmer_licht_fernseher
         action: light.turn_off
       - target:
           entity_id: timer.tv_licht_sperre
@@ -151,7 +151,7 @@
         state: idle
       sequence:
       - target:
-          entity_id: light.licht_fernseher
+          entity_id: light.wohnzimmer_licht_fernseher
         data:
           transition: 1
         action: light.turn_on

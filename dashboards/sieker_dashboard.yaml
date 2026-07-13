@@ -50,7 +50,7 @@ views:
           - type: tile
             entity: light.licht_wohnzimmer
           - type: tile
-            entity: light.licht_fernseher
+            entity: light.wohnzimmer_licht_fernseher
           - type: tile
             entity: switch.0xa4c138442a735c69
           - type: tile

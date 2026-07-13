@@ -1042,7 +1042,7 @@ views:
                 icon: mdi:ceiling-light
               - type: custom:button-card
                 template: wohnen_toggle_card
-                entity: light.licht_fernseher
+                entity: light.wohnzimmer_licht_fernseher
                 name: Fernseher
                 icon: mdi:television-ambient-light
       - cards:
