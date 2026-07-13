@@ -35,3 +35,10 @@ Runtime data may be used for:
 - `_ha_debug/` is optional and read-only.
 - Prefer targeted captures over large indiscriminate dumps.
 - Never convert debug telemetry into configuration.
+## Access via ha-mcp
+- `ha-mcp` is the preferred access path for targeted, read-only runtime diagnosis (logs, traces, entity state, history, integration health).
+- For pure diagnosis tasks, use read-only `ha_*` tools only; do not call runtime-mutating actions implicitly.
+- Runtime mutations via `ha-mcp` (for example service calls, helper writes, reloads, restarts, add-on management, update/install actions) require an explicit activation step in the task.
+- Keep `ha-mcp` queries narrow (domain, entity, time window, limit) to reduce noise and avoid unnecessary production data exposure.
+- If diagnosis results in a fix, implement the change in repository files first, then follow the documented review/deploy/activation workflow.
+
