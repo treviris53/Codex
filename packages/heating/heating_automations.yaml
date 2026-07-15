@@ -99,9 +99,8 @@ automation:
     alias: "Heizung Override: Ablauf -> Sollprofil anwenden"
     mode: restart
     trigger:
-      - platform: event
-        event_type: timer.finished
-        event_data:
+      - trigger: timer.finished
+        target:
           entity_id: timer.heizung_override
     condition:
       - condition: state

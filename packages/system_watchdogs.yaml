@@ -84,9 +84,8 @@ automation:
       Notification service is configurable via input_text.system_watchdog_notify_service.
     mode: single
     trigger:
-      - platform: event
-        event_type: timer.finished
-        event_data:
+      - trigger: timer.finished
+        target:
           entity_id: timer.system_watchdog_unavailable_grace
     condition:
       - condition: state

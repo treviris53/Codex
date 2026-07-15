@@ -51,9 +51,8 @@ automation:
     id: rollladen_override_ost_timer_finished
     mode: restart
     trigger:
-      - platform: event
-        event_type: timer.finished
-        event_data:
+      - trigger: timer.finished
+        target:
           entity_id: timer.rollladen_override_ost
     action:
       - service: input_boolean.turn_off
@@ -65,9 +64,8 @@ automation:
     id: rollladen_override_west_timer_finished
     mode: restart
     trigger:
-      - platform: event
-        event_type: timer.finished
-        event_data:
+      - trigger: timer.finished
+        target:
           entity_id: timer.rollladen_override_west
     action:
       - service: input_boolean.turn_off

@@ -34,9 +34,8 @@ automation:
     id: os_powerloss_shutdown
     description: "OS Shutdown after power loss (Timer abgelaufen)"
     triggers:
-      - trigger: event
-        event_type: timer.finished
-        event_data:
+      - trigger: timer.finished
+        target:
           entity_id: timer.os_timer_ups
     conditions:
       # Sicherheitsgurt: nur wenn UPS wirklich noch auf Batterie ist
