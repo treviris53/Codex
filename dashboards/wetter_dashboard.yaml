@@ -1,9 +1,9 @@
 # Dashboard: Wetter
-# Version: 2.3.1
+# Version: 2.3.2
 # Generated: 2026-03-23
 # Notes:
 # - Fokus auf kompakte Wetterlage, Radar und DWD-Details.
-# - Bestehende DWD- und Radar-Entitäten bleiben unverändert.
+# - Radar-Karten verwenden die aktuellen DWD-Weather-Kamera-Entitäten.
 
 title: Wetter
 views:
@@ -957,8 +957,8 @@ views:
               - type: entity
                 entity: sensor.hamburg_fu_precip_sum_24h
           - type: picture-entity
-            entity: camera.precipitation_3
-            name: Regenradar 35 km
+            entity: camera.controlroom_regenradar_40km_precipitation
+            name: Regenradar 40 km
             show_state: false
             show_name: true
             camera_view: auto
@@ -1006,7 +1006,7 @@ views:
               - type: entity
                 entity: sensor.hamburg_fu_nebelwahrscheinlichkeit
           - type: picture-entity
-            entity: camera.precipitation_2
+            entity: camera.controlroom_regenradar_250km_precipitation
             name: Regenradar 250 km
             show_state: false
             show_name: true

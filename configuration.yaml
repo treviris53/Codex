@@ -1,4 +1,4 @@
-# Version: 1.0.2
+# Version: 1.0.3
 homeassistant:
   packages: !include_dir_named packages
   auth_providers:
@@ -65,15 +65,6 @@ influxdb:
       - vacuum
     entities:
       - weather.home
-
-# Local access in LAN/WLAN via HTTP (external access via Home Assistant Cloud)
-http:
-  ip_ban_enabled: true
-  login_attempts_threshold: 5
-  use_x_forwarded_for: true
-  trusted_proxies:
-    - 192.168.178.10        # QNAP/NPM Host
-    - 172.29.0.0/16         # Docker-Bridge auf QNAP (falls NPM von dort kommt)
 
 # Dashboard Definitionen als yaml Version: 1.0.0
 lovelace:

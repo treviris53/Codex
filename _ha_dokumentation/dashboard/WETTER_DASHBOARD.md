@@ -52,8 +52,8 @@ Verwendete DWD-Sensoren umfassen unter anderem:
 
 Radar-Karten:
 
-- `camera.precipitation_3` für 35 km
-- `camera.precipitation_2` für 250 km
+- `camera.controlroom_regenradar_40km_precipitation` für 40 km
+- `camera.controlroom_regenradar_250km_precipitation` für 250 km
 
 ## Informationsarchitektur
 
@@ -77,7 +77,7 @@ Sie zeigt:
 
 Sie zeigt:
 
-- lokales Radar 35 km
+- lokales Radar 40 km
 - regionales Radar 250 km
 - textliche Radar-Einordnung für die lokale Regenlage
 - flankierende Niederschlags- und Sicht-Kennzahlen
@@ -199,7 +199,8 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
 ## Troubleshooting
 
 - Wenn Radar-Karten leer bleiben, Existenz und Verfügbarkeit von
-  `camera.precipitation_2` und `camera.precipitation_3` pruefen.
+  `camera.controlroom_regenradar_40km_precipitation` und
+  `camera.controlroom_regenradar_250km_precipitation` pruefen.
 - Wenn einzelne KPI-Karten `-` zeigen, zuerst die zugrunde liegenden DWD-Sensoren
   in Entwicklerwerkzeugen pruefen.
 - Wenn der DWD-Datenstand leer oder veraltet wirkt, DWD-Integration und
