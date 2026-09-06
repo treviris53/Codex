@@ -58,7 +58,7 @@ UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
 | UCGF | `192.168.178.1` | `fd8b:178:178::1/64` auf `br0` | Router / DHCP / VLAN-Gateway / Firewall / PPPoE-WAN |
 | DrayTek Vigor 167 | n/a (Bridge) | n/a | DSL-Modem/Bridge vor UCGF |
 | FRITZ!Box 4690 | `192.168.178.2` | keine feste interne Dokumentationsadresse gepflegt | Telefonie-System / DECT-Basis / Client im Trusted-LAN; nicht Router, nicht DHCP, nicht WLAN-Infrastruktur |
-| QNAP NAS | `192.168.178.10` | keine produktive DNS-Rolle | Infrastruktur-Host fuer VM / Docker / Reverse Proxy |
+| QNAP NAS | `192.168.178.10` | keine produktive DNS-Rolle | Infrastruktur-Host fuer VM / Docker / Reverse Proxy; InfluxDB 2 auf TCP `8086` |
 | Ubuntu VM (QNAP) | `192.168.178.11` | `fd8b:178:178::11/64` | AdGuard Primary (zentrale DNS-Instanz) |
 | Home Assistant | `192.168.178.12` | `fd8b:178:178:0:6e1f:f7ff:fe1b:69c5/64` | Automation + AdGuard Secondary (synchronisierte Backup-Instanz) |
 | SLZB-06P10 | `192.168.178.62` | n/a | Zigbee-Adapter fuer Zigbee2MQTT (PoE, aktuell nicht in IoT verschoben) |
@@ -67,6 +67,9 @@ UniFi WireGuard -> VPN-Clients im Netz 192.168.250.0/24
 Hinweise:
 
 - QNAP-AdGuard auf `.10` ist gestoppt und bleibt ausser Betrieb.
+- InfluxDB `2.9.1` laeuft auf dem QNAP als Docker-Container `influxdb2` und ist nur im Trusted-LAN unter `192.168.178.10:8086` gebunden.
+- Persistente InfluxDB-2-Daten und Migrationsartefakte liegen unter `/share/Container/influxdb2/`; die versionierte Compose-Datei liegt im Repository unter `_netzwerk/qnap/influxdb2/compose.yaml`.
+- Migrationsstand `2026-09-06`: Der gepruefte v1-Datenbestand ist vollstaendig in InfluxDB `2.9.1` importiert. Home Assistant und Grafana nutzen produktiv die v1-Kompatibilitaetsschnittstelle auf dem QNAP; die alte lokale InfluxDB-1-App ist als zeitlich begrenzter Rueckfallweg gestoppt, aber noch installiert.
 - DNS-Rewrites fuer `*.home.leimnitz.de` werden in AdGuard gepflegt.
 - Auf der Ubuntu-VM `.11` laeuft zusaetzlich der periodische Cloudflare-Updater fuer den oeffentlichen `AAAA`-Record von `wg.leimnitz.de`.
 - Home Assistant nutzt bewusst nicht `fd8b:178:178::12`; diese Adresse ist dort nicht vorhanden.

@@ -35,8 +35,11 @@ recorder:
       - sensor.ucg_fiber_cpu_utilization
       - sensor.ucg_fiber_ucg_fiber_local_temperature
 
-# InfluxDB (runs as Home Assistant add-on on HA-OS)
+# InfluxDB 2.9.1 on QNAP via the InfluxDB 1.x compatibility API
 influxdb:
+
+  # Buffer transient database outages for about two hours in memory.
+  max_retries: 360
 
   # Writes everything into ONE measurement (recommended for Grafana/querying).
   # If you want to keep measurements grouped by unit ("°C", "kWh", ...), remove this line.
