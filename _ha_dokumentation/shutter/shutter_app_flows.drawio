@@ -31,7 +31,7 @@
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
         <mxCell id="101" value="Basiswerte&#xa;- sunrise / sunset&#xa;- earliest_open / latest_open&#xa;- latest_close&#xa;- Offsets" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#dae8fc;strokeColor=#6c8ebf;fontSize=14;" vertex="1" parent="1"><mxGeometry x="60" y="60" width="250" height="150" as="geometry" /></mxCell>
-        <mxCell id="102" value="open_ts / close_ts berechnen" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="390" y="80" width="220" height="90" as="geometry" /></mxCell>
+        <mxCell id="102" value="open_ts / close_ts berechnen&#xa;day_window nur bei beiden Grenzen&#xa;vom aktuellen lokalen Kalendertag" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#d5e8d4;strokeColor=#82b366;fontSize=14;" vertex="1" parent="1"><mxGeometry x="390" y="80" width="220" height="90" as="geometry" /></mxCell>
         <mxCell id="103" value="day_window?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1"><mxGeometry x="700" y="75" width="170" height="100" as="geometry" /></mxCell>
         <mxCell id="104" value="OST&#xa;door_failsafe?" style="rhombus;whiteSpace=wrap;html=1;fillColor=#fff2cc;strokeColor=#d6b656;fontSize=14;" vertex="1" parent="1"><mxGeometry x="1030" y="30" width="180" height="100" as="geometry" /></mxCell>
         <mxCell id="105" value="OST = 100&#xa;reason = door_failsafe" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#f8cecc;strokeColor=#b85450;fontSize=14;" vertex="1" parent="1"><mxGeometry x="1300" y="20" width="220" height="80" as="geometry" /></mxCell>

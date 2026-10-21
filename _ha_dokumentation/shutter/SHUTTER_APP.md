@@ -205,7 +205,12 @@ Sie berechnet:
 | --- | --- |
 | `sensor.rollladen_open_ts` | Sonnenaufgang plus Morgen-Offset, zwischen `earliest_open` und `latest_open` geklemmt |
 | `sensor.rollladen_close_ts` | Sonnenuntergang plus Abend-Offset, maximal `latest_close` |
-| `binary_sensor.rollladen_day_window` | `on`, wenn `now` zwischen `open_ts` und `close_ts` liegt |
+| `binary_sensor.rollladen_day_window` | `on`, wenn beide Grenzen zum aktuellen lokalen Kalendertag gehoeren und `now` zwischen `open_ts` und `close_ts` liegt |
+
+Seit 2026-10-21 verhindert die Datumspruefung einen kurzen falschen `on`-Impuls
+um Mitternacht, wenn `open_ts` und `close_ts` nacheinander auf den neuen Tag
+wechseln. Bei ungueltigen oder veralteten Grenzen bleibt das Tagesfenster `off`.
+Dies gilt gemeinsam fuer Ost, West und Nord; die Ost-Sonderpfade bleiben bestehen.
 
 ### Zielpositionslogik
 
@@ -471,6 +476,12 @@ Hinweis zur V2-Migration:
 
 ## Migration Notes
 
+- 2026-10-21, Zeitfenster-Version 2.1.1: Beide Zeitgrenzen muessen zum aktuellen
+  lokalen Kalendertag gehoeren. Keine Entity- oder Helper-Migration erforderlich.
+  Nach Deployment nach `/config/packages/shutters/rollladen_time_window.yaml`
+  ist ein Template-Reload erforderlich. Zur Validierung beide
+  Aktualisierungsreihenfolgen um Mitternacht pruefen: Tagesfenster bleibt `off`;
+  regulaeres Oeffnen inklusive Grenze bleibt `on`, ab Schliessgrenze `off`.
 - Die Zielpositionsentscheidung ist zentral in `rollladen_time_window.yaml` konzentriert.
 - Beschattungsentscheidungen entstehen ausschliesslich in `beschattung_templates.yaml`.
 - Lux- und Raumtemperaturpruefungen in der Beschattung nutzen Hysterese
