@@ -63,7 +63,8 @@ Radar-Karten:
 
 Sie zeigt:
 
-- Schnellnavigation zu Radar, Vorhersage und DWD-Details
+- Schnellnavigation zu Radar und DWD-Details
+- Button `Vorhersage` für den Wetterdialog mit Tages- und Stundenprognose
 - Hero-Karte mit aktueller Temperatur, Wetterzustand und Tages-Spanne
 - eigene Hinweiszeile mit `Tagesfokus`, `Warnlage` und `DWD-Datenstand`
 - Risiko-Scan mit Gauges fuer Regen, Boeen und Sichtweite
@@ -100,15 +101,20 @@ Die `horizon-card` steht in einer eigenen breiten Astronomie-Sektion und wird ni
 
 Empfohlener Ablauf:
 
-1. `Aktuell` für schnelle Lageeinschätzung nutzen.
-2. Bei Niederschlagslage in `Radar` wechseln.
-3. Bei Analyse oder Plausibilisierung in `DWD-Details` wechseln.
+1. `Aktuell` für schnelle Lageeinschätzung nutzen. Der Standard-Button
+   `Vorhersage` (`type: button`) öffnet über `more-info` den eingebauten
+   Wetterdialog für `weather.hamburg_fu`. Dort lässt sich zwischen `Täglich`
+   und `Stündlich` wechseln.
+2. Für das Mehrtagesdiagramm in `Aktuell` zu `Einordnung und Trend` scrollen.
+3. Bei Niederschlagslage in `Radar` wechseln.
+4. Bei Analyse oder Plausibilisierung in `DWD-Details` wechseln.
 
 ## Abhaengigkeiten
 
 - DWD Weather Integration für `weather.hamburg_fu`, DWD-Sensoren und Radar-Kameras
 - `custom:button-card`
-- `custom:weather-chart-card`
+- Enhanced Weather Chart Card (`custom:weather-chart-card-ha`, Marketplace)
+  für das Mehrtagesdiagramm in `Einordnung und Trend`
 - `custom:horizon-card`
 
 ## Inputs / Parameter
@@ -196,6 +202,13 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
 - die Kartentexte auf ein kompaktes Kurzformat verdichtet: Kurztitel, Kernsatz, Update-Zeit
 - die Vollversion der Warnmeldung bleibt ausschliesslich im `more-info` erhalten
 
+Am 7. November 2026 wurde die nicht mehr gepflegte Weather Chart Card
+(`custom:weather-chart-card`) durch die Enhanced Weather Chart Card von
+`w4mhi` ersetzt. Die neue Karte übernimmt die bisherigen Anzeige- und
+Vorhersageeinstellungen für `weather.hamburg_fu`. Ein leerer Titel blendet
+die Standardüberschrift `Weather` aus. Der Button `Vorhersage` verwendet
+weiterhin den eingebauten Wetterdialog und benötigt keine Custom Card.
+
 ## Troubleshooting
 
 - Wenn Radar-Karten leer bleiben, Existenz und Verfügbarkeit von
@@ -205,8 +218,10 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
   in Entwicklerwerkzeugen pruefen.
 - Wenn der DWD-Datenstand leer oder veraltet wirkt, DWD-Integration und
   Stationsdaten auf Aktualisierung pruefen.
-- Wenn Custom Cards nicht rendern, HACS-/Frontend-Ressourcen für
-  `button-card`, `weather-chart-card` und `horizon-card` pruefen.
+- Wenn Custom Cards nicht rendern, Marketplace- und Frontend-Ressourcen für
+  `button-card`, `weather-chart-card-ha` und `horizon-card` prüfen.
+- Wenn der Wetterdialog keine Vorhersage zeigt, `weather.hamburg_fu` und die
+  DWD-Integration prüfen.
 
 ## Validierung
 
@@ -214,3 +229,4 @@ Mit der nachfolgenden Warntext-Erweiterung wurden ausserdem:
 - Dashboard-Datei gegen `configuration.yaml` referenziert
 - Keine bestehenden `entity_id` umbenannt
 - Keine neuen Hardware- oder Script-Pfade eingeführt
+- In `Aktuell` den Button `Vorhersage` und das Mehrtagesdiagramm separat prüfen.

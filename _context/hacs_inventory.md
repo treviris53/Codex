@@ -32,7 +32,7 @@ Stand:
 - `card-mod`
 - `Clock Weather Card`
 - `Horizon Card`
-- `Weather Chart Card`
+- `Enhanced Weather Chart Card` (Marketplace, `w4mhi/weather-chart-card-ha`)
 - `card-tools`
 - `search-card`
 
@@ -72,7 +72,7 @@ Hinweis:
 - `Deutscher Wetterdienst`
 - `Deutscher Wetterdienst (by hg1337)`
 - `Horizon Card`
-- `Weather Chart Card`
+- `Enhanced Weather Chart Card` für das Mehrtagesdiagramm in `Wetter Aktuell`
 
 ## Arbeitsregeln
 

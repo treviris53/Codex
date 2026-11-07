@@ -37,7 +37,7 @@ Die folgenden installierten HACS-Module sind fuer Dashboard-Arbeit besonders rel
 - `card-mod`
 - `Clock Weather Card`
 - `Horizon Card`
-- `Weather Chart Card`
+- `Enhanced Weather Chart Card` (Marketplace)
 - `card-tools`
 - `search-card`
 - `iOS Theme - Based on the system-wide light and dark mode UI`

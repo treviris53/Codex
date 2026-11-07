@@ -888,8 +888,9 @@ views:
                     name: Minimum nächste 12 h
                   - entity: sensor.hamburg_fu_vorhersagezeit_local
                     name: Vorhersagezeit lokal
-              - type: custom:weather-chart-card
+              - type: custom:weather-chart-card-ha
                 entity: weather.hamburg_fu
+                title: ''
                 show_main: true
                 show_temperature: true
                 show_current_condition: true
@@ -916,14 +917,14 @@ views:
                 forecast:
                   precipitation_type: rainfall
                   show_probability: true
-                  labels_font_size: '11'
-                  precip_bar_size: '100'
+                  labels_font_size: 11
+                  precip_bar_size: 100
                   style: style1
                   show_wind_forecast: true
                   condition_icons: true
                   round_temp: true
                   type: daily
-                  number_of_forecasts: '0'
+                  number_of_forecasts: 0
                   disable_animation: false
                 units:
                   speed: ''
